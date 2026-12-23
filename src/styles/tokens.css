@@ -3,47 +3,123 @@
    Change a value here and every component follows.
    ========================================================================== */
 
-:root {
+/* ── Dark: obsidian and brass (default) ──────────────────────
+   Near-black graphite with a cold steel haze and a brass accent. Brass
+   reads at well over 7:1 on this ground, so it works for text, lines and
+   filled buttons alike. Antares red is kept for the Scorpio sting. */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
   /* ── Surfaces ───────────────────────────────────────────── */
-  /* Light, but deliberately not white: a soft sage paper so the page
-     never glares. Cards sit a shade lighter than the page behind them,
-     and every overlay is tinted deep green rather than plain black. */
-  --bg: #dbe2de;
-  --bg-soft: #e7ece9;
-  /* Panels lift off the dimmer ground instead of sinking into it. */
-  --surface: rgba(255, 255, 255, 0.46);
-  --surface-hover: rgba(255, 255, 255, 0.72);
-  --border: rgba(8, 44, 38, 0.13);
-  --border-strong: rgba(8, 44, 38, 0.24);
+  --bg: #08090c;
+  --bg-soft: #101216;
+  --surface: rgba(255, 255, 255, 0.04);
+  --surface-hover: rgba(255, 255, 255, 0.075);
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.18);
 
   /* Overlay tints reused by chips, scrims and carousel dots. */
-  --tint: rgba(8, 44, 38, 0.05);
-  --tint-strong: rgba(8, 44, 38, 0.1);
-  --scrim: rgba(219, 226, 222, 0.78);
-  --overlay: rgba(10, 26, 22, 0.55);
+  --tint: rgba(255, 255, 255, 0.045);
+  --tint-strong: rgba(255, 255, 255, 0.09);
+  --scrim: rgba(8, 9, 12, 0.76);
+  --overlay: rgba(2, 3, 5, 0.68);
 
   /* ── Text ───────────────────────────────────────────────── */
-  --text: #101c19;
-  --text-muted: #4d5b56;
-  --text-faint: #6d7b76;
+  --text: #eceef1;
+  --text-muted: #a3a9b3;
+  --text-faint: #767d88;
 
-  /* ── Accent ─────────────────────────────────────────────── */
-  /* Deep teal — the same green family, darkened until it reads
-     cleanly as text on a light ground. */
-  --accent: #0f766e;
-  --accent-deep: #0a534e;
-  --accent-ink: #f2fbf8;
-  --accent-soft: rgba(15, 118, 110, 0.09);
-  --accent-line: rgba(15, 118, 110, 0.26);
-  --accent-glow: rgba(15, 118, 110, 0.2);
+  /* ── Accent: brass ──────────────────────────────────────── */
+  --accent: #d9a441;
+  --accent-fill: #d9a441; /* filled buttons; --accent-ink sits on it */
+  --accent-ink: #110d05;
+  --accent-soft: rgba(217, 164, 65, 0.1);
+  --accent-line: rgba(217, 164, 65, 0.34);
+  --accent-glow: rgba(217, 164, 65, 0.24);
+  --accent-gradient: linear-gradient(100deg, #f0cc7e, #d9a441 45%, #a8742a);
+
+  /* ── Scorpio ────────────────────────────────────────────── */
+  --scorpio: #ff5a3d; /* Antares red */
 
   /* ── Status ─────────────────────────────────────────────── */
-  /* Coral sits opposite the green on the wheel — reads as an error
-     without clashing. */
-  --danger: #c0403e;
+  --danger: #ff7a6b;
 
+  /* ── Sky (page glow and hero background) ────────────────── */
+  --ambient-1: rgba(40, 70, 110, 0.1);
+  --ambient-2: rgba(60, 80, 100, 0.06);
+  --ambient-3: rgba(217, 164, 65, 0.04);
+  /* Deep space, cold: steel-blue haze in the corners and a dark ember
+     glow behind the scorpion. */
+  --sky:
+    radial-gradient(34rem 26rem at 74% 40%, rgba(170, 55, 30, 0.16), transparent 70%),
+    radial-gradient(42rem 30rem at 92% 4%, rgba(40, 72, 110, 0.32), transparent 70%),
+    radial-gradient(48rem 34rem at 4% 98%, rgba(24, 50, 80, 0.3), transparent 70%),
+    radial-gradient(30rem 22rem at 18% 28%, rgba(50, 60, 75, 0.18), transparent 70%),
+    linear-gradient(160deg, #040506 0%, #0a0d12 50%, #050608 100%);
+
+  /* ── Elevation ──────────────────────────────────────────── */
+  --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.4);
+  --shadow: 0 12px 34px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 30px 70px rgba(0, 0, 0, 0.65);
+}
+
+/* ── Light: concrete and steel ───────────────────────────────
+   Cool grey ground, charcoal ink, and a steel-navy accent that passes
+   7:1 as text. Filled buttons are charcoal with light text. */
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #eceef0;
+  --bg-soft: #f6f7f8;
+  --surface: rgba(255, 255, 255, 0.6);
+  --surface-hover: rgba(255, 255, 255, 0.9);
+  --border: rgba(15, 20, 28, 0.12);
+  --border-strong: rgba(15, 20, 28, 0.22);
+
+  --tint: rgba(15, 20, 28, 0.045);
+  --tint-strong: rgba(15, 20, 28, 0.09);
+  --scrim: rgba(236, 238, 240, 0.82);
+  --overlay: rgba(10, 12, 16, 0.5);
+
+  --text: #121418;
+  --text-muted: #4a515c;
+  --text-faint: #6b727d;
+
+  /* Accent: steel. Navy for text and lines, charcoal for filled buttons. */
+  --accent: #1f3a5f;
+  --accent-fill: #15181d;
+  --accent-ink: #f2f4f6;
+  --accent-soft: rgba(31, 58, 95, 0.08);
+  --accent-line: rgba(31, 58, 95, 0.3);
+  --accent-glow: rgba(31, 58, 95, 0.2);
+  --accent-gradient: linear-gradient(100deg, #15181d, #1f3a5f 55%, #3b5b85);
+
+  --scorpio: #c42f22;
+
+  --danger: #b3362f;
+
+  --ambient-1: rgba(31, 58, 95, 0.06);
+  --ambient-2: rgba(60, 70, 80, 0.04);
+  --ambient-3: rgba(31, 58, 95, 0.04);
+  /* Overcast steel: cool grey-blue haze overhead, a faint red glow
+     behind the scorpion. */
+  --sky:
+    radial-gradient(28rem 22rem at 72% 46%, rgba(200, 70, 50, 0.08), transparent 70%),
+    radial-gradient(50rem 30rem at 12% -4%, rgba(120, 140, 165, 0.28), transparent 70%),
+    radial-gradient(40rem 24rem at 96% -4%, rgba(90, 115, 145, 0.26), transparent 70%),
+    linear-gradient(180deg, #dde1e6 0%, #e7e9ec 55%, #eceef0 100%);
+
+  --shadow-sm: 0 2px 10px rgba(15, 20, 28, 0.08);
+  --shadow: 0 12px 34px rgba(15, 20, 28, 0.12);
+  --shadow-lg: 0 30px 70px rgba(15, 20, 28, 0.18);
+}
+
+:root {
   /* ── Type scale ─────────────────────────────────────────── */
   --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Archivo", var(--font);
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
   --fs-eyebrow: 0.72rem;
   --fs-sm: 0.82rem;
   --fs-base: 0.92rem;
@@ -70,14 +146,16 @@
 
   /* ── Layout ─────────────────────────────────────────────── */
   --container: 1120px;
-  --header-h: 68px;
+  /* ── Scale ──────────────────────────────────────────────────
+     The header and the hero are drawn at 1440×760, the size of a typical
+     laptop browser window (390×844 on upright screens). --u is one pixel of that drawing at the current screen
+     size, whichever of width or height runs out first; their sizes are
+     multiples of it, so they look the same on any monitor or window size,
+     just bigger or smaller. */
+  --u: min(100vw / 1440, 100svh / 760);
+  --header-h: calc(68 * var(--u));
   --gutter: clamp(20px, 5vw, 56px);
   --section-y: clamp(80px, 11vh, 132px);
-
-  /* ── Elevation ──────────────────────────────────────────── */
-  --shadow-sm: 0 2px 10px rgba(8, 44, 38, 0.07);
-  --shadow: 0 12px 34px rgba(8, 44, 38, 0.1);
-  --shadow-lg: 0 30px 70px rgba(8, 44, 38, 0.16);
 
   /* ── Motion ─────────────────────────────────────────────── */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -85,4 +163,12 @@
   --dur-fast: 180ms;
   --dur: 320ms;
   --dur-slow: 680ms;
+}
+
+/* Upright screens (phones and tablets held vertically) use the 390×844
+   drawing. The same breakpoint switches the header and hero layouts. */
+@media (max-aspect-ratio: 4/5) {
+  :root {
+    --u: min(100vw / 390, 100svh / 844);
+  }
 }

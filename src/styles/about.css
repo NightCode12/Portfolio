@@ -1,88 +1,218 @@
-.about__grid {
+/* ==========================================================================
+   About — in the hero's language: the atlas grid, observatory labels,
+   heavy capitals, brass and steel. Sizes are multiples of --u (see
+   tokens.css), so the section scales with the screen like the hero.
+   Beside the text, a deck of project cards (project-deck.css).
+   On landscape screens the section is exactly one screen tall below the
+   fixed header (sections scroll in with scroll-margin-top: --header-h).
+   ========================================================================== */
+
+.about {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(100svh - var(--header-h));
+  padding: calc(18 * var(--u)) 0;
+  overflow-x: clip; /* the fan's outer cards never widen the page */
+  /* A faint steel haze behind the deck. */
+  background:
+    radial-gradient(calc(560 * var(--u)) calc(420 * var(--u)) at 74% 56%, var(--ambient-1), transparent 70%);
+}
+
+/* The same atlas grid as the hero, fading out toward the text. */
+.about__grid-bg {
+  --grid-line: rgba(217, 164, 65, 0.06);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: calc(96 * var(--u)) calc(96 * var(--u));
+  background-position: center center;
+  -webkit-mask-image: radial-gradient(ellipse 50% 60% at 72% 55%, #000 15%, transparent 75%);
+  mask-image: radial-gradient(ellipse 50% 60% at 72% 55%, #000 15%, transparent 75%);
+}
+
+[data-theme="light"] .about__grid-bg {
+  --grid-line: rgba(31, 58, 95, 0.07);
+}
+
+.about__inner {
+  width: calc(1320 * var(--u));
+  margin-inline: auto;
+}
+
+/* Observatory line, as in the hero */
+.about__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: calc(24 * var(--u));
+  padding-block: calc(12 * var(--u));
+  margin-bottom: calc(22 * var(--u));
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: max(9px, calc(11.2 * var(--u)));
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.about__layout {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(28px, 5vw, 64px);
+  grid-template-columns: calc(560 * var(--u)) minmax(0, 1fr);
+  gap: calc(64 * var(--u));
   align-items: center;
 }
 
-/* ── Copy ──────────────────────────────────────────────────── */
-.about__text {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-4);
+/* ── Text ──────────────────────────────────────────────────── */
+.about__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  font-family: var(--font-mono);
+  font-size: max(10px, calc(12 * var(--u)));
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.about__eyebrow::before {
+  content: "";
+  width: calc(36 * var(--u));
+  height: 1px;
+  background: var(--accent);
+}
+
+.about__title {
+  margin-top: calc(14 * var(--u));
+  font-family: var(--font-display);
+  font-size: calc(40 * var(--u));
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.about__title span {
+  display: block;
+  color: var(--text-muted);
+}
+
+.about__lead {
+  margin-top: calc(20 * var(--u));
+  font-size: max(14px, calc(16 * var(--u)));
+  line-height: 1.65;
+  color: var(--text);
 }
 
 .about__body {
+  margin-top: calc(10 * var(--u));
+  font-size: max(13px, calc(14.5 * var(--u)));
+  line-height: 1.7;
   color: var(--text-muted);
-  font-size: var(--fs-lead);
-  line-height: 1.8;
+}
+
+/* Highlights, as an atlas legend */
+.about__list {
+  margin-top: calc(20 * var(--u));
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+
+.about__item {
+  display: grid;
+  grid-template-columns: calc(44 * var(--u)) 1fr;
+  align-items: center;
+  padding-block: calc(10 * var(--u));
+  border-bottom: 1px solid var(--border);
+  font-size: max(13px, calc(14.5 * var(--u)));
+  color: var(--text);
+  transition: color var(--dur) var(--ease-out), padding-left var(--dur) var(--ease-out);
+}
+
+.about__item:hover {
+  padding-left: calc(8 * var(--u));
+  color: var(--accent);
+}
+
+.about__num {
+  font-family: var(--font-mono);
+  font-size: max(9px, calc(11 * var(--u)));
+  letter-spacing: 0.12em;
+  color: var(--accent);
+}
+
+.about__foot {
+  display: flex;
+  flex-direction: column;
+  gap: calc(12 * var(--u));
+  margin-top: calc(20 * var(--u));
 }
 
 .about__location {
   display: flex;
   align-items: center;
-  gap: var(--sp-2);
-  font-size: var(--fs-sm);
+  gap: calc(10 * var(--u));
+  font-family: var(--font-mono);
+  font-size: max(9px, calc(11 * var(--u)));
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   color: var(--text-faint);
 }
 
 .about__location::before {
   content: "";
-  width: 20px;
+  width: calc(20 * var(--u));
   height: 1px;
   background: var(--accent-line);
   flex-shrink: 0;
 }
 
-/* ── Highlights ────────────────────────────────────────────── */
-.about__list {
+.about__tags {
   display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-  list-style: none;
+  flex-wrap: wrap;
+  gap: calc(8 * var(--u));
 }
 
-.about__item {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  padding: var(--sp-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  font-size: var(--fs-base);
-  color: var(--text-muted);
-  transition:
-    border-color var(--dur) var(--ease-out),
-    background-color var(--dur) var(--ease-out),
-    transform var(--dur) var(--ease-out),
-    color var(--dur) var(--ease-out);
-}
-
-.about__item:hover {
-  border-color: var(--accent-line);
-  background: var(--surface-hover);
-  color: var(--text);
-  transform: translateX(6px);
-}
-
-.about__num {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
-  border-radius: var(--radius-sm);
-  font-size: 0.68rem;
-  font-weight: 700;
-  color: var(--accent);
-  background: var(--accent-soft);
+.about__tag {
+  padding: calc(6 * var(--u)) calc(11 * var(--u));
   border: 1px solid var(--accent-line);
+  border-radius: calc(4 * var(--u));
+  background: var(--accent-soft);
+  font-family: var(--font-mono);
+  font-size: max(9px, calc(10.5 * var(--u)));
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
 }
 
-@media (max-width: 860px) {
-  .about__grid {
-    grid-template-columns: 1fr;
-    gap: var(--sp-6);
+/* ── Upright screens: text first, then the deck ────────────── */
+@media (max-aspect-ratio: 4/5) {
+  /* Text and deck stack, so the section runs taller than a screen. */
+  .about {
+    display: block;
+    min-height: 0;
+    padding: calc(64 * var(--u)) 0 calc(72 * var(--u));
+  }
+
+  .about__inner {
+    width: calc(350 * var(--u));
+  }
+
+  .about__meta {
+    margin-bottom: calc(36 * var(--u));
+  }
+
+  .about__layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(40 * var(--u));
+  }
+
+  .about__title {
+    font-size: calc(26 * var(--u));
   }
 }

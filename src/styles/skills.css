@@ -1,168 +1,363 @@
-.stack {
+/* ==========================================================================
+   Skills — a star catalogue, in the hero's language: the atlas grid,
+   observatory labels, heavy capitals, crop marks, brass (dark) and steel
+   (light). Sizes are multiples of --u (tokens.css), so the section scales
+   with the screen like the hero. On landscape screens it is one screen
+   tall below the fixed header, like About.
+   Hovers only move and recolour: nothing here repaints a filter or shadow.
+   ========================================================================== */
+
+.skills {
+  --panel-bg-1: #111419;
+  --panel-bg-2: #0a0c0f;
+  --panel-grid: rgba(217, 164, 65, 0.04);
+  --panel-line: var(--border);
+
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
-  gap: var(--sp-5);
+  justify-content: center;
+  min-height: calc(100svh - var(--header-h));
+  padding: calc(18 * var(--u)) 0;
+  overflow-x: clip;
+  background:
+    radial-gradient(calc(620 * var(--u)) calc(420 * var(--u)) at 22% 62%, var(--ambient-1), transparent 70%);
 }
 
-/* ── Group label ───────────────────────────────────────────── */
-.stack__label {
+[data-theme="light"] .skills {
+  --panel-bg-1: #f7f8f9;
+  --panel-bg-2: #e9ecef;
+  --panel-grid: rgba(31, 58, 95, 0.04);
+}
+
+/* The atlas grid, fading out toward the edges. */
+.skills__grid-bg {
+  --grid-line: rgba(217, 164, 65, 0.05);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: calc(96 * var(--u)) calc(96 * var(--u));
+  background-position: center center;
+  -webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 60%, #000 20%, transparent 78%);
+  mask-image: radial-gradient(ellipse 60% 55% at 50% 60%, #000 20%, transparent 78%);
+}
+
+[data-theme="light"] .skills__grid-bg {
+  --grid-line: rgba(31, 58, 95, 0.06);
+}
+
+.skills__inner {
+  width: calc(1320 * var(--u));
+  margin-inline: auto;
+}
+
+/* Observatory line, as in the hero and About */
+.skills__meta {
   display: flex;
-  align-items: baseline;
-  gap: var(--sp-3);
-  margin-bottom: var(--sp-3);
-}
-
-.stack__name {
-  font-size: var(--fs-base);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-}
-
-.stack__blurb {
-  font-size: var(--fs-sm);
+  justify-content: space-between;
+  gap: calc(24 * var(--u));
+  padding-block: calc(12 * var(--u));
+  margin-bottom: calc(20 * var(--u));
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: max(9px, calc(11.2 * var(--u)));
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   color: var(--text-faint);
-  white-space: nowrap;
 }
 
-.stack__rule {
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(to right, var(--border), transparent);
+/* ── Heading ───────────────────────────────────────────────── */
+.skills__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: calc(48 * var(--u));
+  margin-bottom: calc(22 * var(--u));
 }
 
-.stack__count {
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
+.skills__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  font-family: var(--font-mono);
+  font-size: max(10px, calc(12 * var(--u)));
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
   color: var(--accent);
 }
 
-/* ── Tiles ─────────────────────────────────────────────────── */
-.stack__grid {
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
-  gap: var(--sp-2);
-}
-
-/* Icon sits beside the text rather than above it, so a tile is one
-   compact row instead of a tall card. */
-.skill {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  column-gap: var(--sp-3);
-  padding: var(--sp-3);
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  transition:
-    border-color var(--dur) var(--ease-out),
-    background-color var(--dur) var(--ease-out),
-    transform var(--dur) var(--ease-out),
-    box-shadow var(--dur) var(--ease-out);
-}
-
-/* Soft glow that fades in from the left on hover */
-.skill::before {
+.skills__eyebrow::before {
   content: "";
+  width: calc(36 * var(--u));
+  height: 1px;
+  background: var(--accent);
+}
+
+.skills__title {
+  margin-top: calc(14 * var(--u));
+  font-family: var(--font-display);
+  font-size: calc(40 * var(--u));
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.skills__title span {
+  color: var(--text-muted);
+}
+
+.skills__lead {
+  max-width: calc(440 * var(--u));
+  font-size: max(13px, calc(15 * var(--u)));
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+
+/* ── Catalogue: one panel per class ────────────────────────── */
+.skills__catalogue {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: calc(20 * var(--u));
+  align-items: stretch; /* equal-height panels */
+}
+
+.skills__class {
+  position: relative;
+  padding: calc(22 * var(--u)) calc(20 * var(--u)) calc(14 * var(--u));
+  border: 1px solid var(--panel-line);
+  border-top: 2px solid var(--accent-line);
+  border-radius: calc(6 * var(--u));
+  background:
+    linear-gradient(to right, var(--panel-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--panel-grid) 1px, transparent 1px),
+    linear-gradient(170deg, var(--panel-bg-1), var(--panel-bg-2));
+  background-size: calc(24 * var(--u)) calc(24 * var(--u)), calc(24 * var(--u)) calc(24 * var(--u)), auto;
+}
+
+/* Crop marks in the corners, like the hero's reticle. */
+.skills__corner {
   position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(120px 70px at 12% 0%, var(--accent-soft), transparent 70%);
+  width: calc(10 * var(--u));
+  height: calc(10 * var(--u));
+  border: 0 solid var(--accent);
+  opacity: 0.55;
   transition: opacity var(--dur) var(--ease-out);
 }
 
-.skill:hover {
-  border-color: var(--accent-line);
-  background: var(--surface-hover);
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-sm);
-}
+.skills__corner--tl { top: calc(8 * var(--u)); left: calc(8 * var(--u)); border-top-width: 1px; border-left-width: 1px; }
+.skills__corner--tr { top: calc(8 * var(--u)); right: calc(8 * var(--u)); border-top-width: 1px; border-right-width: 1px; }
+.skills__corner--bl { bottom: calc(8 * var(--u)); left: calc(8 * var(--u)); border-bottom-width: 1px; border-left-width: 1px; }
+.skills__corner--br { bottom: calc(8 * var(--u)); right: calc(8 * var(--u)); border-bottom-width: 1px; border-right-width: 1px; }
 
-.skill:hover::before {
+.skills__class:hover .skills__corner {
   opacity: 1;
 }
 
-/* ── Icon ──────────────────────────────────────────────────── */
-/* Neutral chip so each brand's own colours read true. */
-.skill__icon {
-  grid-row: 1 / 3;
+.skills__class-head {
   display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: var(--radius-sm);
-  background: var(--tint);
-  border: 1px solid var(--border);
-  transition:
-    background-color var(--dur) var(--ease-out),
-    border-color var(--dur) var(--ease-out),
-    transform var(--dur) var(--ease-spring);
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  row-gap: calc(6 * var(--u));
+  padding-bottom: calc(14 * var(--u));
+  border-bottom: 1px solid var(--border);
 }
 
-.skill:hover .skill__icon {
-  background: var(--tint-strong);
-  border-color: var(--border-strong);
-  transform: scale(1.08) rotate(-5deg);
+.skills__class-no {
+  font-family: var(--font-mono);
+  font-size: max(9px, calc(10 * var(--u)));
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
 }
 
-.skill__icon img {
-  width: 21px;
-  height: 21px;
-  object-fit: contain;
-}
-
-/* ── Text ──────────────────────────────────────────────────── */
-.skill__name {
+/* The class size, as a big outlined numeral. */
+.skills__class-count {
+  grid-row: 1 / 3;
   grid-column: 2;
-  font-size: var(--fs-base);
+  font-family: var(--font-display);
+  font-size: calc(34 * var(--u));
+  font-weight: 900;
+  line-height: 0.9;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--accent-line);
+}
+
+.skills__class-name {
+  grid-column: 1;
+  font-family: var(--font-display);
+  font-size: calc(19 * var(--u));
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.skills__class-blurb {
+  grid-column: 1 / -1;
+  font-size: max(11px, calc(12.5 * var(--u)));
+  color: var(--text-faint);
+}
+
+/* ── Entries ───────────────────────────────────────────────── */
+.skills__list {
+  list-style: none;
+}
+
+.skills__entry {
+  display: grid;
+  grid-template-columns: calc(40 * var(--u)) calc(28 * var(--u)) minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: calc(12 * var(--u));
+  padding: calc(8 * var(--u)) calc(6 * var(--u));
+  margin-inline: calc(-6 * var(--u));
+  border-radius: calc(4 * var(--u));
+  transition: background-color var(--dur) var(--ease-out);
+}
+
+.skills__entry + .skills__entry {
+  border-top: 1px dashed var(--border);
+}
+
+.skills__entry:hover {
+  background-color: var(--accent-soft);
+}
+
+.skills__code {
+  font-family: var(--font-mono);
+  font-size: max(9px, calc(10 * var(--u)));
+  letter-spacing: 0.1em;
+  color: var(--text-faint);
+  transition: color var(--dur) var(--ease-out);
+}
+
+/* The tool's mark, painted in the theme's ink like the hero ticker. */
+.skills__icon {
+  width: calc(24 * var(--u));
+  height: calc(24 * var(--u));
+  justify-self: center;
+  background-color: var(--text-muted);
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+  transition: background-color var(--dur) var(--ease-out), transform var(--dur) var(--ease-spring);
+}
+
+.skills__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  transition: transform var(--dur) var(--ease-out);
+}
+
+.skills__name {
+  font-size: max(13px, calc(15.5 * var(--u)));
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.35;
+  line-height: 1.3;
+  color: var(--text);
+  transition: color var(--dur) var(--ease-out);
 }
 
-.skill__level {
-  grid-column: 2;
-  font-size: var(--fs-sm);
-  color: var(--text-muted);
+.skills__focus {
+  overflow: hidden;
+  font-size: max(11px, calc(12.5 * var(--u)));
   line-height: 1.35;
+  color: var(--text-faint);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* ── Responsive ────────────────────────────────────────────── */
-@media (max-width: 560px) {
-  .stack {
-    gap: var(--sp-4);
+.skills__entry:hover .skills__code,
+.skills__entry:hover .skills__name {
+  color: var(--accent);
+}
+
+.skills__entry:hover .skills__icon {
+  background-color: var(--accent);
+  transform: scale(1.12);
+}
+
+.skills__entry:hover .skills__text {
+  transform: translateX(calc(3 * var(--u)));
+}
+
+/* One lit diamond per project that lists the tool, three to a row. */
+.skills__used {
+  display: grid;
+  grid-template-columns: repeat(3, calc(7 * var(--u)));
+  direction: rtl; /* a short row hugs the right edge */
+  gap: calc(5 * var(--u)) calc(4 * var(--u));
+}
+
+.skills__used span,
+.skills__legend-pip {
+  width: calc(7 * var(--u));
+  height: calc(7 * var(--u));
+  background: var(--accent);
+  transform: rotate(45deg);
+}
+
+.skills__legend {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  margin-top: calc(20 * var(--u));
+  font-family: var(--font-mono);
+  font-size: max(9px, calc(10.5 * var(--u)));
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.skills__legend-pip {
+  flex-shrink: 0;
+}
+
+/* ── Upright screens: heading stacked, one class per row ───── */
+@media (max-aspect-ratio: 4/5) {
+  .skills {
+    display: block;
+    min-height: 0;
+    padding: calc(64 * var(--u)) 0 calc(72 * var(--u));
   }
 
-  .stack__blurb {
-    display: none;
+  .skills__inner {
+    width: calc(350 * var(--u));
   }
 
-  .stack__grid {
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  .skills__meta {
+    margin-bottom: calc(36 * var(--u));
   }
 
-  .skill {
-    column-gap: var(--sp-2);
-    padding: var(--sp-2);
+  .skills__head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(16 * var(--u));
   }
 
-  .skill__icon {
-    width: 32px;
-    height: 32px;
+  .skills__title {
+    font-size: calc(26 * var(--u));
   }
 
-  .skill__icon img {
-    width: 18px;
-    height: 18px;
+  .skills__catalogue {
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(16 * var(--u));
   }
 
-  .skill__level {
-    font-size: 0.76rem;
+  .skills__entry {
+    grid-template-columns: calc(40 * var(--u)) calc(26 * var(--u)) minmax(0, 1fr) auto;
+  }
+
+  .skills__legend {
+    align-items: flex-start;
+    line-height: 1.6;
+  }
+
+  .skills__legend-pip {
+    margin-top: calc(5 * var(--u));
   }
 }

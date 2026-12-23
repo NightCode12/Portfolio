@@ -1,81 +1,124 @@
+import { useEffect, useRef } from "react";
 import { heroStats, profile } from "../data/site";
+import { heroTools } from "../data/tools";
+import { useClock } from "../hooks/useClock";
+import HeroSky from "./HeroSky";
+import HeroCrosshair from "./HeroCrosshair";
+import ScorpiusChart from "./ScorpiusChart";
 import "../styles/hero.css";
 
-const Hero = () => (
-  <section className="section hero" id="hero">
-    <div className="container hero__inner">
-      <div className="hero__copy">
-        <h1 className="hero__title animate-rise" style={{ "--d": "90ms" }}>
-          Hi, I&apos;m <span className="hero__name">{profile.name}</span>
-          <br />
-          <span className="hero__role">{profile.role}</span>
-        </h1>
+/* Its own component, so the per-second tick re-renders only the time. */
+function LocalTime() {
+  const time = useClock();
+  return time ? <span className="hero__meta-time"> · {time} PHT</span> : null;
+}
 
-        <p className="hero__subtitle animate-rise" style={{ "--d": "180ms" }}>
-          I build modern front-end experiences and automate workflows with tools
-          like n8n and Zapier to save time and scale operations.
-        </p>
+const Hero = () => {
+  const sectionRef = useRef(null);
 
-        <div className="hero__cta animate-rise" style={{ "--d": "260ms" }}>
-          <a className="btn btn--primary" href="#projects">
-            View projects <span className="btn__arrow">→</span>
-          </a>
-          <a className="btn btn--ghost" href="#contact">
-            Let&apos;s talk
-          </a>
-        </div>
+  /* Once the hero scrolls away, its endless animations (the twinkling
+     stars, the ticker) pause, so they cost nothing on the rest of the page. */
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return undefined;
+    const io = new IntersectionObserver(([entry]) => {
+      el.classList.toggle("is-offscreen", !entry.isIntersecting);
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
-        <dl className="hero__stats animate-rise" style={{ "--d": "340ms" }}>
+  return (
+    <section className="section hero" id="hero" ref={sectionRef}>
+      <HeroSky />
+      <div className="hero__grid" aria-hidden="true" />
+      {/* Right side: the constellation, with the stats in one row under it */}
+      <div className="hero__figure">
+        <ScorpiusChart />
+        <dl className="hero__stats animate-rise" style={{ "--d": "440ms" }}>
           {heroStats.map((stat) => (
             <div className="hero__stat" key={stat.label}>
-              <dt className="hero__stat-value">{stat.value}</dt>
-              <dd className="hero__stat-label">{stat.label}</dd>
+              <dt className="hero__stat-label">{stat.label}</dt>
+              <dd className="hero__stat-value">{stat.value.padStart(2, "0")}</dd>
             </div>
           ))}
-
-          {/* Availability reads as the last stat in the row. */}
           {profile.available && (
             <div className="hero__stat hero__stat--status">
-              <dt className="hero__stat-value">
+              <dt className="hero__stat-label">For work</dt>
+              <dd className="hero__stat-value">
                 <span className="hero__status-dot" />
                 Available
-              </dt>
-              <dd className="hero__stat-label">For work</dd>
+              </dd>
             </div>
           )}
         </dl>
       </div>
+      <HeroCrosshair />
 
-      <aside className="hero__visual animate-rise" style={{ "--d": "420ms" }}>
-        <div className="hero__card">
-          <div className="hero__card-bar">
-            <span className="hero__dot hero__dot--red" />
-            <span className="hero__dot hero__dot--yellow" />
-            <span className="hero__dot hero__dot--green" />
-            <span className="hero__card-file">workflow.jsx</span>
-          </div>
+      <div className="container hero__inner">
+        {/* Observatory header: what this is, and where it's observed from */}
+        <div className="hero__meta animate-rise" style={{ "--d": "40ms" }}>
+          <span className="hero__meta-mid">Sign · Scorpius</span>
+          <span>
+            {profile.location}
+            <LocalTime />
+          </span>
+        </div>
 
-          <div className="hero__card-body">
-            <p className="hero__card-title">Design → Automate → Deliver</p>
-            <p className="hero__card-text">
-              Crafting clean interfaces and automation systems that connect apps,
-              data, and teams.
+        <h1 className="hero__title">
+          <span className="hero__hello animate-rise" style={{ "--d": "100ms" }}>
+            Hi, I&apos;m
+          </span>
+          <span className="hero__name animate-rise" style={{ "--d": "160ms" }}>
+            {profile.name}
+          </span>
+        </h1>
+
+        <div className="hero__body">
+          <p className="hero__role animate-rise" style={{ "--d": "260ms" }}>
+            Front-End Developer
+            <span> &amp; Automation Builder</span>
+          </p>
+
+          <div className="hero__pitch animate-rise" style={{ "--d": "340ms" }}>
+            <p className="hero__subtitle">
+              I build modern front-end experiences and automate workflows with
+              tools like n8n and Zapier to save time and scale operations.
             </p>
-            <div className="tag-row">
-              <span className="tag">React</span>
-              <span className="tag">n8n</span>
-              <span className="tag">Zapier</span>
+            <div className="hero__cta">
+              <a className="btn btn--primary" href="#projects">
+                View projects <span className="btn__arrow">→</span>
+              </a>
+              <a className="btn btn--ghost" href="#contact">
+                Let&apos;s talk
+              </a>
             </div>
           </div>
         </div>
-      </aside>
-    </div>
+      </div>
 
-    <a className="hero__scroll" href="#about" aria-label="Scroll to about">
-      <span className="hero__scroll-line" />
-      Scroll
-    </a>
-  </section>
-);
+      {/* Bottom band: the tools, running */}
+      <div className="hero__band animate-rise" style={{ "--d": "520ms" }}>
+        <div className="container hero__band-inner">
+          <div
+            className="hero__ticker"
+            role="img"
+            aria-label={`Tools: ${heroTools.map((tool) => tool.name).join(", ")}`}
+          >
+            {/* The list runs twice so the loop is seamless. */}
+            <div className="hero__ticker-track">
+              {[...heroTools, ...heroTools].map((tool, i) => (
+                <span className="hero__tool" key={`${tool.name}-${i}`}>
+                  <span className="hero__tool-icon" style={{ "--icon": `url("${tool.icon}")` }} />
+                  {tool.name}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
 
 export default Hero;

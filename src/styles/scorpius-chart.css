@@ -1,0 +1,215 @@
+/* ==========================================================================
+   Scorpius chart
+   Still by design: the lines draw in and the stars light up once on load,
+   then nothing moves unless the crosshair points at a star.
+   ========================================================================== */
+
+.chart {
+  --chart-line: rgba(217, 164, 65, 0.55);
+  --chart-core: #fff7e2;
+  --chart-glow: rgba(225, 170, 80, 0.45);
+  --chart-flare: rgba(255, 236, 190, 0.7);
+  --chart-halo: rgba(255, 214, 130, 0.9);
+  --chart-line-glow: rgba(217, 164, 65, 0.4);
+  --chart-glow-solid: rgba(235, 180, 90, 0.75);
+  --chart-glow-red: rgba(255, 70, 40, 0.95);
+  --chart-reticle: rgba(255, 120, 90, 0.75);
+  --chart-callout: rgba(238, 240, 247, 0.78);
+  --chart-callout-faint: rgba(238, 240, 247, 0.42);
+  --chart-label: rgba(238, 240, 247, 0.55);
+
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+[data-theme="light"] .chart {
+  --chart-line: rgba(31, 58, 95, 0.6);
+  --chart-core: #15181d;
+  --chart-glow: rgba(59, 91, 133, 0.32);
+  --chart-flare: rgba(31, 58, 95, 0.5);
+  --chart-halo: rgba(59, 91, 133, 0.5);
+  --chart-line-glow: rgba(59, 91, 133, 0.2);
+  --chart-glow-solid: rgba(59, 91, 133, 0.5);
+  --chart-glow-red: rgba(220, 60, 40, 0.6);
+  --chart-reticle: rgba(190, 52, 40, 0.8);
+  --chart-callout: rgba(26, 23, 16, 0.82);
+  --chart-callout-faint: rgba(26, 23, 16, 0.5);
+  --chart-label: rgba(18, 20, 24, 0.6);
+}
+
+.chart__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  font-family: var(--font-mono);
+}
+
+/* ── Lines ─────────────────────────────────────────────────── */
+.chart-line {
+  stroke: var(--chart-line);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: chart-draw 0.4s var(--ease-out) var(--d, 0s) forwards;
+}
+
+@keyframes chart-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+/* ── Stars ─────────────────────────────────────────────────── */
+.chart-star {
+  opacity: 0;
+  animation: fade-in 0.5s var(--ease-out) var(--d, 0s) forwards;
+}
+
+/* Each star glows: a bright core inside a soft gradient glow. No SVG
+   filters here: the glow twinkles forever, and a filter would have to be
+   redrawn on every frame. */
+.chart-glow-stop {
+  stop-color: var(--chart-glow-solid);
+}
+
+.chart-glow-stop--red {
+  stop-color: var(--chart-glow-red);
+}
+
+.chart-star__core {
+  fill: var(--chart-core);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--dur) var(--ease-spring);
+}
+
+.chart-star__glow {
+  --glow-peak: 1;
+  opacity: 0.85;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: chart-glow-pulse var(--tw-dur, 3s) ease-in-out var(--tw-delay, 0s) infinite alternate;
+}
+
+.chart-star--s .chart-star__glow {
+  --glow-peak: 0.8;
+  opacity: 0.6;
+}
+
+.chart-star__flare {
+  stroke: var(--chart-flare);
+  stroke-width: 0.8;
+  stroke-linecap: round;
+  animation: chart-flare-pulse var(--tw-dur, 3s) ease-in-out var(--tw-delay, 0s) infinite alternate;
+}
+
+/* ── Twinkle ───────────────────────────────────────────────────
+   Each star has its own duration and phase (set per star in
+   ScorpiusChart.jsx), so they glow out of step, at random. */
+@keyframes chart-glow-pulse {
+  from { opacity: 0.25; transform: scale(0.7); }
+  to   { opacity: var(--glow-peak); transform: scale(1.6); }
+}
+
+@keyframes chart-flare-pulse {
+  from { opacity: 0.45; }
+  to   { opacity: 1; }
+}
+
+/* The ring that appears when the crosshair locks on a star. */
+.chart-star__ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.6);
+  transition:
+    opacity var(--dur) var(--ease-out),
+    transform var(--dur) var(--ease-out);
+}
+
+.chart-star.is-near .chart-star__core {
+  transform: scale(1.5);
+}
+
+.chart-star.is-near .chart-star__ring {
+  opacity: 1;
+  transform: none;
+}
+
+/* Antares: red in both themes, with a stronger glow. */
+.chart-star--red {
+  --chart-halo: rgba(255, 150, 120, 0.95);
+  --chart-core: #ffd9c8;
+  --chart-glow: rgba(255, 70, 40, 0.85);
+  --chart-flare: rgba(255, 120, 90, 0.85);
+}
+
+.chart-star--red .chart-star__glow {
+  opacity: 0.85;
+}
+
+[data-theme="light"] .chart-star--red {
+  --chart-halo: rgba(220, 60, 40, 0.6);
+  --chart-core: #c8352b;
+  --chart-glow: rgba(220, 60, 40, 0.45);
+  --chart-flare: rgba(200, 53, 43, 0.6);
+}
+
+/* ── Reticle on Antares ────────────────────────────────────── */
+.chart-reticle {
+  opacity: 0;
+  animation: fade-in 0.8s var(--ease-out) var(--d, 0s) forwards;
+}
+
+.chart-reticle__inner,
+.chart-reticle__outer,
+.chart-reticle__ticks {
+  fill: none;
+  stroke: var(--chart-reticle);
+  stroke-width: 1;
+}
+
+.chart-reticle__outer {
+  stroke-dasharray: 2 5;
+  opacity: 0.7;
+}
+
+.chart-reticle__callout {
+  fill: none;
+  stroke: var(--chart-reticle);
+  stroke-width: 1;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: chart-draw 0.6s var(--ease-out) calc(var(--d, 0s) + 0.2s) forwards;
+}
+
+.chart-callout {
+  fill: var(--chart-callout);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+
+.chart-callout--title {
+  fill: var(--chart-reticle);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+}
+
+.chart-callout--faint {
+  fill: var(--chart-callout-faint);
+  font-size: 9.5px;
+  letter-spacing: 0.24em;
+}
+
+/* ── Labels ────────────────────────────────────────────────── */
+.chart-label {
+  fill: var(--chart-label);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  opacity: 0;
+  animation: fade-in 0.6s var(--ease-out) var(--d, 0s) forwards;
+}

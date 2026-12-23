@@ -1,164 +1,228 @@
-.projects__grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-  gap: var(--sp-4);
-}
+/* ==========================================================================
+   Projects — in the hero's language: the atlas grid, observatory labels,
+   heavy capitals. The body is the deck (project-deck.css, "showcase"):
+   the hand at the bottom centre, a played card's write-up beside it.
+   Sizes are multiples of --u (tokens.css). On landscape screens the
+   section is one screen tall below the fixed header, like About.
+   ========================================================================== */
 
-.projects__card {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-/* ── Thumbnail ─────────────────────────────────────────────── */
-.projects__thumb {
+.works {
   position: relative;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  border-bottom: 1px solid var(--border);
-  background: linear-gradient(140deg, var(--accent-soft), var(--tint));
-}
-
-.projects__thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top center;
-  transition:
-    transform var(--dur-slow) var(--ease-out),
-    filter var(--dur-slow) var(--ease-out);
-}
-
-.projects__card:hover .projects__thumb img,
-.projects__card:focus-visible .projects__thumb img {
-  transform: scale(1.06);
-  filter: brightness(0.55) saturate(0.85);
-}
-
-/* Label that fades up over the image */
-.projects__open {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--accent);
-  opacity: 0;
-  transform: translateY(10px);
-  transition:
-    opacity var(--dur) var(--ease-out),
-    transform var(--dur) var(--ease-out);
-}
-
-.projects__card:hover .projects__open,
-.projects__card:focus-visible .projects__open {
-  opacity: 1;
-  transform: none;
-}
-
-/* ── Body ──────────────────────────────────────────────────── */
-.projects__body {
+  isolation: isolate;
   display: flex;
   flex-direction: column;
-  gap: var(--sp-2);
-  padding: var(--sp-5);
-  flex: 1;
+  justify-content: center;
+  min-height: calc(100svh - var(--header-h));
+  padding: calc(10 * var(--u)) 0;
+  overflow-x: clip;
 }
 
-.projects__date {
-  font-size: 0.71rem;
-  letter-spacing: 0.1em;
+/* The warm glow under the hand. Drawn on its own layer, one screen tall
+   (the section's height in Deck), so it never re-paints while the
+   section grows or shrinks for the Spread table. */
+.works::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -2;
+  height: calc(100svh - var(--header-h));
+  background:
+    radial-gradient(calc(640 * var(--u)) calc(420 * var(--u)) at 50% 78%, var(--ambient-1), transparent 70%);
+  pointer-events: none;
+}
+
+.works__grid-bg {
+  --grid-line: rgba(217, 164, 65, 0.05);
+  position: absolute;
+  /* One screen tall, like the glow, so it doesn't re-paint as the
+     section's height changes. */
+  inset: 0 0 auto;
+  height: calc(100svh - var(--header-h));
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: calc(96 * var(--u)) calc(96 * var(--u));
+  background-position: center center;
+  -webkit-mask-image: radial-gradient(ellipse 55% 55% at 50% 70%, #000 20%, transparent 78%);
+  mask-image: radial-gradient(ellipse 55% 55% at 50% 70%, #000 20%, transparent 78%);
+}
+
+[data-theme="light"] .works__grid-bg {
+  --grid-line: rgba(31, 58, 95, 0.06);
+}
+
+.works__inner {
+  display: flex;
+  flex-direction: column;
+  width: calc(1320 * var(--u));
+  margin-inline: auto;
+}
+
+.works__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(24 * var(--u));
+  padding-block: calc(6 * var(--u));
+  margin-bottom: calc(14 * var(--u));
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: max(9px, calc(11.2 * var(--u)));
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--text-faint);
 }
 
-.projects__name {
-  font-size: var(--fs-h3);
-  font-weight: 600;
-  letter-spacing: -0.015em;
-}
-
-.projects__desc {
-  color: var(--text-muted);
-  font-size: var(--fs-sm);
-  line-height: 1.65;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.projects__tags {
-  margin-top: auto;
-  padding-top: var(--sp-3);
-}
-
-.projects__tags .tag {
-  font-size: 0.64rem;
-  padding: 3px 9px;
-}
-
-/* ==========================================================================
-   Pagination
-   ========================================================================== */
-.pager {
+/* The tally and the layout switch, on the right of the top line. */
+.works__tools {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: var(--sp-3);
-  margin-top: var(--sp-6);
+  gap: calc(18 * var(--u));
+  min-width: 0;
 }
 
-.pager__step {
-  padding: 0;
-  width: 38px;
-  height: 38px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--radius-pill);
-  font-size: 1rem;
-  line-height: 1;
+/* Deck | Spread: a two-way switch in the mono line's language. */
+.works__switch {
+  display: inline-flex;
+  padding: calc(3 * var(--u));
+  border: 1px solid var(--border-strong);
+  border-radius: calc(6 * var(--u));
+  background: var(--surface);
 }
 
-.pager__list {
-  list-style: none;
-  display: flex;
+.works__switch button {
+  display: inline-flex;
   align-items: center;
-  gap: var(--sp-2);
-}
-
-.pager__dot {
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  display: grid;
-  place-items: center;
+  gap: calc(7 * var(--u));
+  padding: calc(5 * var(--u)) calc(11 * var(--u));
   border: 1px solid transparent;
-  border-radius: var(--radius-pill);
-  background: transparent;
+  border-radius: calc(4 * var(--u));
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
   color: var(--text-faint);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
   cursor: pointer;
-  transition:
-    color var(--dur) var(--ease-out),
-    border-color var(--dur) var(--ease-out),
-    background-color var(--dur) var(--ease-out);
+  transition: color var(--dur) var(--ease-out), background-color var(--dur) var(--ease-out),
+    border-color var(--dur) var(--ease-out);
 }
 
-.pager__dot:hover {
+.works__switch svg {
+  width: calc(15 * var(--u));
+  height: calc(15 * var(--u));
+  min-width: 13px;
+  min-height: 13px;
+}
+
+.works__switch button:hover,
+.works__switch button:focus-visible {
   color: var(--text);
-  background: var(--surface-hover);
+  outline: none;
 }
 
-.pager__dot.is-active {
-  color: var(--accent);
+.works__switch button:focus-visible {
+  border-color: var(--accent-line);
+}
+
+.works__switch button.is-on {
   border-color: var(--accent-line);
   background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.works__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: calc(48 * var(--u));
+}
+
+.works__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  font-family: var(--font-mono);
+  font-size: max(10px, calc(12 * var(--u)));
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.works__eyebrow::before {
+  content: "";
+  width: calc(36 * var(--u));
+  height: 1px;
+  background: var(--accent);
+}
+
+.works__title {
+  margin-top: calc(14 * var(--u));
+  font-family: var(--font-display);
+  font-size: calc(40 * var(--u));
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.works__title span {
+  color: var(--text-muted);
+}
+
+.works__lead {
+  max-width: calc(440 * var(--u));
+  font-size: max(13px, calc(15 * var(--u)));
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+
+/* The hand: centred, at the bottom of the section. */
+.works__deck {
+  margin-top: 0;
+}
+
+@media (max-aspect-ratio: 4/5) {
+  .works {
+    display: block;
+    min-height: 0;
+    padding: calc(64 * var(--u)) 0 calc(72 * var(--u));
+  }
+
+  .works__inner {
+    width: calc(350 * var(--u));
+  }
+
+  /* Upright, the section runs longer than a screen: backdrop to match. */
+  .works::before,
+  .works__grid-bg {
+    height: auto;
+    bottom: 0;
+  }
+
+  .works__meta {
+    margin-bottom: calc(36 * var(--u));
+  }
+
+  /* Upright: the switch speaks for itself; the tally steps aside. */
+  .works__tally {
+    display: none;
+  }
+
+  .works__head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(16 * var(--u));
+  }
+
+  .works__title {
+    font-size: calc(26 * var(--u));
+  }
+
+  .works__deck {
+    margin-top: calc(24 * var(--u));
+  }
 }
 
 /* ==========================================================================
