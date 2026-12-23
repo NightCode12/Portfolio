@@ -3,9 +3,9 @@ import { useBodyLock } from "../hooks/useBodyLock";
 
 const EXIT_MS = 220;
 
-const ProjectModal = ({ project, onClose }) => {
+const ProjectModal = ({ project, onClose, startIndex = 0 }) => {
   const [closing, setClosing] = useState(false);
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(startIndex);
   const [direction, setDirection] = useState(1);
   const cardRef = useRef(null);
   const touchX = useRef(0);

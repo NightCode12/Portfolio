@@ -1,7 +1,7 @@
 import { projects } from "./projects";
 
 export const profile = {
-  name: "Falcatan",
+  name: "Khriz",
   brand: "Falcat",
   role: "Front-End Developer & Automation Builder",
   email: "kmfalcatan2@gmail.com",

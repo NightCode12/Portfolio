@@ -1,0 +1,1277 @@
+/* ==========================================================================
+   Project deck — the projects as star-chart cards, in the hero's language:
+   obsidian and brass (dark), concrete and steel (light), crop marks and
+   mono observatory labels. Sizes are multiples of --u (tokens.css).
+
+   Performance: only transform and opacity animate. Each card is its own
+   compositor layer; the shadows are painted once and never transition, and
+   the hover glow and the side-card dimming are layers that fade in and out.
+   ========================================================================== */
+
+.project-deck {
+  --card-w: calc(256 * var(--u));
+  --card-h: calc(392 * var(--u));
+  --fan-x: calc(84 * var(--u));
+  --fan-y: calc(16 * var(--u));
+  --fan-r: 7deg;
+  --pick: calc(40 * var(--u)); /* how far a hovered card rises */
+  --lift: calc(2 * var(--fan-y) + 46 * var(--u)); /* room for the fan's low corners */
+  --glide: 0.8s;
+  --ease-glide: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Card palette — dark: obsidian and brass */
+  --card-bg-1: #13161c;
+  --card-bg-2: #090b0e;
+  --card-line: rgba(217, 164, 65, 0.4);
+  --card-inline: rgba(217, 164, 65, 0.15);
+  --card-grid: rgba(217, 164, 65, 0.05);
+  --card-ink: var(--accent);
+  --card-shade: #050608;
+  --dim: 0.2; /* side cards darken by this much per step */
+  --card-shadow: 0 calc(16 * var(--u)) calc(34 * var(--u)) rgba(0, 0, 0, 0.5);
+
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: calc(20 * var(--u));
+  row-gap: calc(18 * var(--u));
+  user-select: none;
+}
+
+/* Light: concrete and steel */
+[data-theme="light"] .project-deck {
+  --card-bg-1: #f8f9fa;
+  --card-bg-2: #e3e7ec;
+  --card-line: rgba(31, 58, 95, 0.36);
+  --card-inline: rgba(31, 58, 95, 0.14);
+  --card-grid: rgba(31, 58, 95, 0.05);
+  --card-ink: #1f3a5f;
+  --card-shade: #8a929c;
+  --dim: 0.09;
+  --card-shadow: 0 calc(14 * var(--u)) calc(30 * var(--u)) rgba(15, 20, 28, 0.15);
+}
+
+/* ── Stage ─────────────────────────────────────────────────── */
+.project-deck__stage {
+  grid-column: 1 / -1;
+  position: relative;
+  height: calc(var(--card-h) + var(--pick) + var(--lift));
+  outline: none;
+  touch-action: pan-y;
+}
+
+.project-deck__stage:focus-visible {
+  outline: 1px dashed var(--accent-line);
+  outline-offset: calc(6 * var(--u));
+  border-radius: calc(8 * var(--u));
+}
+
+/* ── Card: the button holds the fan position (and the hit area, which
+      never moves on hover, so the pointer can't slip off and flicker);
+      the lift inside is what rises when you pick it. ───────────── */
+.deck-card {
+  position: absolute;
+  left: 50%;
+  bottom: var(--lift);
+  width: var(--card-w);
+  height: var(--card-h);
+  margin-left: calc(var(--card-w) / -2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  transform:
+    translate3d(calc(var(--k) * var(--fan-x)), calc(var(--ak) * var(--fan-y)), 0)
+    rotate(calc(var(--k) * var(--fan-r)))
+    scale(calc(1 - var(--ak) * 0.06));
+  transform-origin: 50% 115%;
+  transition:
+    transform var(--glide) var(--ease-glide),
+    opacity calc(var(--glide) * 0.6) var(--ease-glide);
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.deck-card.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.deck-card:focus-visible {
+  outline: none;
+}
+
+.deck-card__lift {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform;
+}
+
+/* The glow behind the front / picked card: painted once, faded in. */
+.deck-card__lift::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: calc(8 * var(--u));
+  box-shadow: 0 0 calc(40 * var(--u)) var(--accent-glow);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.deck-card.is-active .deck-card__lift::before {
+  opacity: 1;
+}
+
+.deck-card__shade {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(8 * var(--u));
+  background: var(--card-shade);
+  opacity: calc(var(--ak) * var(--dim));
+  pointer-events: none;
+  transition: opacity var(--glide) var(--ease-glide);
+}
+
+.deck-card__face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(14 * var(--u)) calc(18 * var(--u));
+  overflow: hidden;
+  border: 1px solid var(--card-line);
+  border-radius: calc(8 * var(--u));
+  background:
+    linear-gradient(to right, var(--card-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--card-grid) 1px, transparent 1px),
+    linear-gradient(170deg, var(--card-bg-1), var(--card-bg-2));
+  background-size: calc(24 * var(--u)) calc(24 * var(--u)), calc(24 * var(--u)) calc(24 * var(--u)), auto;
+  background-position: center;
+  /* An engraved inner frame, 7u in from the edge, and a static drop. */
+  box-shadow:
+    inset 0 0 0 calc(7 * var(--u)) transparent,
+    inset 0 0 0 calc(7 * var(--u) + 1px) var(--card-inline),
+    var(--card-shadow);
+}
+
+/* Nothing on the face shrinks to fit; the sizes below are budgeted. */
+.deck-card__face > * {
+  flex-shrink: 0;
+}
+
+.deck-card.is-active .deck-card__face {
+  border-color: var(--card-ink);
+}
+
+/* Pick a card: it rises out of the hand and straightens up. */
+@media (hover: hover) {
+  .deck-card:not(.is-hidden):hover {
+    z-index: 30 !important;
+  }
+
+  .deck-card:not(.is-hidden):hover .deck-card__lift {
+    transform:
+      translate3d(0, calc(var(--pick) * -1), 0)
+      rotate(calc(var(--k) * var(--fan-r) * -0.6));
+    /* No scale here: a scale change makes the browser re-raster the card
+       mid-hover, which shows as a hitch. Rising and straightening reads
+       as "picked" on its own. */
+  }
+
+  .deck-card:not(.is-hidden):hover .deck-card__lift::before {
+    opacity: 1;
+  }
+
+  .deck-card:not(.is-hidden):hover .deck-card__shade {
+    opacity: 0;
+    transition-duration: 0.3s;
+  }
+
+  .deck-card:not(.is-hidden):hover .deck-card__face {
+    border-color: var(--card-ink);
+  }
+}
+
+.deck-card:focus-visible .deck-card__lift {
+  transform: translate3d(0, calc(var(--pick) * -0.6), 0);
+}
+
+/* Crop marks in the corners, like the hero's reticle. */
+.deck-card__corner {
+  position: absolute;
+  width: calc(12 * var(--u));
+  height: calc(12 * var(--u));
+  border: 0 solid var(--card-ink);
+  opacity: 0.85;
+}
+
+.deck-card__corner--tl { top: calc(13 * var(--u)); left: calc(13 * var(--u)); border-top-width: 1px; border-left-width: 1px; }
+.deck-card__corner--tr { top: calc(13 * var(--u)); right: calc(13 * var(--u)); border-top-width: 1px; border-right-width: 1px; }
+.deck-card__corner--bl { bottom: calc(13 * var(--u)); left: calc(13 * var(--u)); border-bottom-width: 1px; border-left-width: 1px; }
+.deck-card__corner--br { bottom: calc(13 * var(--u)); right: calc(13 * var(--u)); border-bottom-width: 1px; border-right-width: 1px; }
+
+.deck-card__top,
+.deck-card__foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding-inline: calc(12 * var(--u));
+  font-family: var(--font-mono);
+  font-size: max(8px, calc(9.5 * var(--u)));
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.deck-card__top {
+  padding-top: calc(4 * var(--u));
+}
+
+.deck-card__sign {
+  font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "Apple Symbols", var(--font);
+  font-size: calc(15 * var(--u));
+  letter-spacing: 0;
+  color: var(--card-ink);
+}
+
+/* ── Window: the project's cover under a sighting reticle ──── */
+.deck-card__window {
+  position: relative;
+  flex-shrink: 0;
+  width: 100%;
+  height: calc(110 * var(--u));
+  margin-top: calc(12 * var(--u));
+  overflow: hidden;
+  border: 1px solid var(--card-inline);
+  border-radius: calc(4 * var(--u));
+  background: var(--card-bg-2);
+}
+
+.deck-card__window img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.deck-card__initials {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font-family: var(--font-display);
+  font-size: calc(44 * var(--u));
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: var(--card-ink);
+  opacity: 0.85;
+}
+
+/* A sighting mark over the cover: corner ticks and a centre cross. */
+.deck-card__reticle {
+  position: absolute;
+  inset: calc(8 * var(--u));
+  pointer-events: none;
+  background:
+    linear-gradient(var(--card-ink), var(--card-ink)) left top / calc(10 * var(--u)) 1px,
+    linear-gradient(var(--card-ink), var(--card-ink)) left top / 1px calc(10 * var(--u)),
+    linear-gradient(var(--card-ink), var(--card-ink)) right top / calc(10 * var(--u)) 1px,
+    linear-gradient(var(--card-ink), var(--card-ink)) right top / 1px calc(10 * var(--u)),
+    linear-gradient(var(--card-ink), var(--card-ink)) left bottom / calc(10 * var(--u)) 1px,
+    linear-gradient(var(--card-ink), var(--card-ink)) left bottom / 1px calc(10 * var(--u)),
+    linear-gradient(var(--card-ink), var(--card-ink)) right bottom / calc(10 * var(--u)) 1px,
+    linear-gradient(var(--card-ink), var(--card-ink)) right bottom / 1px calc(10 * var(--u));
+  background-repeat: no-repeat;
+  opacity: 0.9;
+}
+
+/* ── Title block ───────────────────────────────────────────── */
+.deck-card__date {
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  margin-top: calc(12 * var(--u));
+  font-family: var(--font-mono);
+  font-size: max(8px, calc(9.5 * var(--u)));
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--card-ink);
+}
+
+.deck-card__date::before,
+.deck-card__date::after {
+  content: "";
+  width: calc(16 * var(--u));
+  height: 1px;
+  background: var(--card-line);
+}
+
+.deck-card__title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin-top: calc(8 * var(--u));
+  font-family: var(--font-display);
+  font-size: calc(22 * var(--u));
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.005em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+/* ── Stats, as atlas legend rows ───────────────────────────── */
+.deck-card__stats {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin-top: calc(12 * var(--u));
+  padding-inline: calc(6 * var(--u));
+}
+
+.deck-card__stat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(10 * var(--u));
+  padding-block: calc(5 * var(--u));
+  border-top: 1px solid var(--card-inline);
+}
+
+.deck-card__label {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: max(8px, calc(9 * var(--u)));
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.deck-card__value {
+  min-width: 0;
+  overflow: hidden;
+  font-size: max(10px, calc(12 * var(--u)));
+  font-weight: 500;
+  color: var(--text);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.deck-card__more {
+  color: var(--card-ink);
+}
+
+.deck-card__foot {
+  margin-top: auto;
+  padding-bottom: calc(2 * var(--u));
+}
+
+.deck-card.is-active .deck-card__foot span:first-child {
+  color: var(--card-ink);
+}
+
+/* ── Controls ──────────────────────────────────────────────── */
+.project-deck__arrow {
+  display: grid;
+  place-items: center;
+  width: calc(42 * var(--u));
+  height: calc(42 * var(--u));
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: calc(6 * var(--u));
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: color var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out),
+    background-color var(--dur) var(--ease-out);
+}
+
+.project-deck__arrow svg {
+  width: calc(18 * var(--u));
+  height: calc(18 * var(--u));
+}
+
+.project-deck__arrow:hover,
+.project-deck__arrow:focus-visible {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent);
+  outline: none;
+}
+
+.project-deck__status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(14 * var(--u));
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: max(9px, calc(11 * var(--u)));
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.project-deck__count {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+.project-deck__count span {
+  color: var(--text-faint);
+}
+
+.project-deck__current {
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: max(12px, calc(14 * var(--u)));
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The autoplay timer: fills while the front card waits its turn. */
+.project-deck__timer {
+  position: relative;
+  flex-shrink: 0;
+  width: calc(72 * var(--u));
+  height: 2px;
+  overflow: hidden;
+  background: var(--border);
+}
+
+.project-deck__timer span {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.project-deck.is-playing .project-deck__timer span {
+  animation: project-deck-timer var(--dwell) linear forwards;
+}
+
+@keyframes project-deck-timer {
+  to { transform: scaleX(1); }
+}
+
+/* ── Upright screens: a tighter fan ────────────────────────── */
+@media (max-aspect-ratio: 4/5) {
+  .project-deck {
+    --card-w: calc(214 * var(--u));
+    --card-h: calc(330 * var(--u));
+    --fan-x: calc(42 * var(--u));
+    --fan-y: calc(12 * var(--u));
+    --fan-r: 6deg;
+    --pick: calc(24 * var(--u));
+  }
+
+  .deck-card__face {
+    padding: calc(12 * var(--u)) calc(14 * var(--u)) calc(10 * var(--u));
+  }
+
+  .deck-card__window {
+    height: calc(88 * var(--u));
+  }
+
+  /* Narrow cards keep the stack and the link. */
+  .deck-card__stat--gallery {
+    display: none;
+  }
+
+  .deck-card__title {
+    font-size: calc(19 * var(--u));
+  }
+
+  .deck-card__top,
+  .deck-card__foot {
+    padding-inline: calc(8 * var(--u));
+  }
+
+  .project-deck__timer {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-deck {
+    --glide: 0.2s;
+  }
+
+  .project-deck__timer {
+    display: none;
+  }
+}
+
+
+/* ==========================================================================
+   Showcase (Projects): clicking a card plays it. It rises out of the hand,
+   then glides to the left and settles there, a little smaller; its
+   write-up opens beside it. The rest of the hand stays in play, sunk so
+   only its top shows, and turning it swaps the played card and the
+   write-up. Only transform, translate and opacity animate.
+   ========================================================================== */
+
+.project-deck--showcase {
+  /* A little tighter than About's deck, so the section fits one screen. */
+  --pick: calc(28 * var(--u));
+  --lift: calc(2 * var(--fan-y) + 34 * var(--u));
+  --sink: calc(var(--card-h) * 0.64); /* how far the hand drops while reading */
+  --detail-gap: calc(18 * var(--u)); /* between the panel and the hand */
+  --play-s: 0.84; /* the played card's size */
+  --play-w: calc(var(--card-w) * var(--play-s));
+  --play-h: calc(var(--card-h) * var(--play-s));
+  --play-gap: calc(24 * var(--u)); /* between the played card and the panel */
+  --shots-w: calc(424 * var(--u)); /* the gallery column */
+  --strip-w: calc(62 * var(--u)); /* its column of shots */
+  row-gap: calc(8 * var(--u));
+}
+
+/* The played card is placed against the stage's width. */
+.project-deck--showcase .project-deck__stage {
+  container-type: inline-size;
+}
+
+/* The hand sinks: every card keeps its fan position, just lower. */
+.project-deck.is-info .deck-card {
+  transform:
+    translate3d(calc(var(--k) * var(--fan-x)), calc(var(--ak) * var(--fan-y) + var(--sink)), 0)
+    rotate(calc(var(--k) * var(--fan-r)))
+    scale(calc(1 - var(--ak) * 0.06));
+}
+
+/* What sinks below the stage is cut off, so nothing spills into the next
+   section; above and to the sides, cards can still rise freely. */
+.project-deck.is-info .project-deck__stage {
+  clip-path: inset(-100vh -100vw 0 -100vw);
+}
+
+/* ── The played card (landscape) ───────────────────────────── */
+@media not all and (max-aspect-ratio: 4/5) {
+  /* Going back, a card drops into the hand quickly, then slides home. */
+  .project-deck--showcase .deck-card {
+    transition:
+      transform var(--glide) var(--ease-glide),
+      opacity calc(var(--glide) * 0.6) var(--ease-glide),
+      translate 0.45s var(--ease-glide);
+  }
+
+  /* Two moves on two properties: `translate` lifts it out of the hand
+     straight away; `transform` then carries it left and sets it down a
+     little smaller, after a beat. Scaling happens about the card's
+     transform-origin (50% 115%), which pulls its bottom edge down by
+     0.15 × card-h × (1 − s); the rise makes up for it, so the card's
+     foot lines up with the panel's. */
+  .project-deck--showcase.is-info .deck-card.is-active {
+    z-index: 60 !important; /* over the panel while it travels */
+    translate: 0
+      calc(
+        -1 * (var(--card-h) - var(--sink) + var(--detail-gap) +
+          0.15 * var(--card-h) * (1 - var(--play-s)))
+      );
+    transform: translate3d(calc(var(--play-w) / 2 - 50cqw), 0, 0) scale(var(--play-s));
+    cursor: default;
+    transition:
+      translate 0.5s var(--ease-glide),
+      transform 0.7s var(--ease-glide) 0.32s,
+      opacity calc(var(--glide) * 0.6) var(--ease-glide);
+  }
+
+  /* Once played, it no longer rises on hover. */
+  .project-deck--showcase.is-info .deck-card.is-active .deck-card__lift {
+    transform: none;
+  }
+}
+
+/* ── The write-up panel, beside the played card ────────────── */
+.deck-detail {
+  position: absolute;
+  z-index: 50;
+  left: calc(var(--play-w) + var(--play-gap));
+  right: 0;
+  /* Just above the tops of the sunken cards, as tall as the played card. */
+  bottom: calc(var(--lift) + var(--card-h) - var(--sink) + var(--detail-gap));
+  height: var(--play-h);
+  display: flex;
+  border: 1px solid var(--card-line);
+  border-radius: calc(8 * var(--u));
+  background:
+    linear-gradient(to right, var(--card-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--card-grid) 1px, transparent 1px),
+    linear-gradient(170deg, var(--card-bg-1), var(--card-bg-2));
+  background-size: calc(24 * var(--u)) calc(24 * var(--u)), calc(24 * var(--u)) calc(24 * var(--u)), auto;
+  box-shadow: var(--card-shadow);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(calc(-28 * var(--u)), 0, 0);
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease,
+    visibility 0s linear 0.25s;
+}
+
+/* It slides out from behind the card as the card settles. */
+.deck-detail.is-shown {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  transition:
+    opacity 0.45s ease 0.6s,
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.6s,
+    visibility 0s;
+}
+
+/* A brass rule on the edge facing the card. */
+.deck-detail::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: calc(50% - 44 * var(--u));
+  width: 2px;
+  height: calc(88 * var(--u));
+  background: var(--card-ink);
+}
+
+/* Header, then a body in two columns. */
+.deck-detail__inner {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+}
+
+/* Turning the deck: the new write-up rises in. */
+.deck-detail.is-shown .deck-detail__inner {
+  animation: deck-detail-in 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes deck-detail-in {
+  from { opacity: 0; transform: translate3d(0, calc(12 * var(--u)), 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ── Header: number, date and title; the project's link on the right
+      (clear of the ✕) ─────────────────────────────────────── */
+.deck-detail__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: calc(20 * var(--u));
+  padding: calc(18 * var(--u)) calc(64 * var(--u)) calc(14 * var(--u)) calc(26 * var(--u));
+  border-bottom: 1px solid var(--card-inline);
+}
+
+.deck-detail__heading {
+  display: flex;
+  flex-direction: column;
+  gap: calc(7 * var(--u));
+  min-width: 0;
+}
+
+.deck-detail__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(6 * var(--u)) calc(18 * var(--u));
+  font-family: var(--font-mono);
+  font-size: max(9px, calc(10.5 * var(--u)));
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.deck-detail__meta span:first-child {
+  color: var(--card-ink);
+}
+
+.deck-detail__title {
+  font-family: var(--font-display);
+  font-size: calc(28 * var(--u));
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.deck-detail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  gap: calc(10 * var(--u));
+}
+
+.deck-detail__btn {
+  border-radius: calc(6 * var(--u));
+  font-size: max(12px, calc(13 * var(--u)));
+  padding: max(7px, calc(9 * var(--u))) max(14px, calc(18 * var(--u)));
+}
+
+.deck-detail__close {
+  position: absolute;
+  top: calc(14 * var(--u));
+  right: calc(14 * var(--u));
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: calc(34 * var(--u));
+  height: calc(34 * var(--u));
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: calc(6 * var(--u));
+  background: var(--surface);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out);
+}
+
+.deck-detail__close svg {
+  width: calc(15 * var(--u));
+  height: calc(15 * var(--u));
+}
+
+.deck-detail__close:hover,
+.deck-detail__close:focus-visible {
+  border-color: var(--accent-line);
+  color: var(--accent);
+  outline: none;
+}
+
+/* ── Body: Overview and Built with | Gallery ───────────────── */
+.deck-detail__body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--shots-w);
+  column-gap: calc(32 * var(--u));
+  padding: calc(14 * var(--u)) calc(26 * var(--u)) calc(18 * var(--u));
+}
+
+.deck-detail__col {
+  display: flex;
+  flex-direction: column;
+  gap: calc(14 * var(--u));
+  min-width: 0;
+  min-height: 0;
+}
+
+.deck-detail__section {
+  display: flex;
+  flex-direction: column;
+  gap: calc(9 * var(--u));
+  min-width: 0;
+}
+
+/* Built with sits on the panel's floor, level with the gallery's foot. */
+.deck-detail__section--stack {
+  margin-top: auto;
+}
+
+/* Section label: ◆ NAME ─────────── note */
+.deck-detail__label {
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  font-family: var(--font-mono);
+  font-size: max(8px, calc(9.5 * var(--u)));
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.deck-detail__label > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(8 * var(--u));
+  flex-shrink: 0;
+}
+
+.deck-detail__label > span:first-child::before {
+  content: "";
+  width: calc(5 * var(--u));
+  height: calc(5 * var(--u));
+  min-width: 4px;
+  min-height: 4px;
+  background: var(--card-ink);
+  transform: rotate(45deg);
+}
+
+.deck-detail__label::after {
+  content: "";
+  order: 1;
+  flex: 1;
+  height: 1px;
+  background: var(--card-inline);
+}
+
+.deck-detail__count {
+  order: 2;
+  flex-shrink: 0;
+  letter-spacing: 0.14em;
+  color: var(--card-ink);
+}
+
+.deck-detail__count span {
+  color: var(--text-faint);
+}
+
+.deck-detail__desc {
+  font-size: max(12.5px, calc(13.5 * var(--u)));
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.deck-detail__desc.is-empty {
+  color: var(--text-faint);
+  font-style: italic;
+}
+
+.deck-detail__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(6 * var(--u));
+}
+
+.deck-detail__tags span {
+  padding: calc(4 * var(--u)) calc(9 * var(--u));
+  border: 1px solid var(--accent-line);
+  border-radius: calc(4 * var(--u));
+  background: var(--accent-soft);
+  font-family: var(--font-mono);
+  font-size: max(9px, calc(10.5 * var(--u)));
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* ── Gallery: the shot large, every shot in a column beside it ── */
+.deck-shots {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--strip-w);
+  align-items: start;
+  gap: calc(8 * var(--u));
+  min-width: 0;
+}
+
+.deck-shots__frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+}
+
+.deck-shots__view {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--card-inline);
+  border-radius: calc(4 * var(--u));
+  background: var(--card-bg-2);
+  cursor: zoom-in;
+  transition: border-color var(--dur) var(--ease-out);
+}
+
+.deck-shots__view img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  animation: deck-shot-in 0.35s ease;
+}
+
+@keyframes deck-shot-in {
+  from { opacity: 0; }
+}
+
+/* The card's sighting reticle, over the shot. */
+.deck-shots__reticle {
+  position: absolute;
+  inset: calc(8 * var(--u));
+  pointer-events: none;
+  background:
+    linear-gradient(var(--card-ink), var(--card-ink)) left top / calc(12 * var(--u)) 1px,
+    linear-gradient(var(--card-ink), var(--card-ink)) left top / 1px calc(12 * var(--u)),
+    linear-gradient(var(--card-ink), var(--card-ink)) right top / calc(12 * var(--u)) 1px,
+    linear-gradient(var(--card-ink), var(--card-ink)) right top / 1px calc(12 * var(--u)),
+    linear-gradient(var(--card-ink), var(--card-ink)) left bottom / calc(12 * var(--u)) 1px,
+    linear-gradient(var(--card-ink), var(--card-ink)) left bottom / 1px calc(12 * var(--u)),
+    linear-gradient(var(--card-ink), var(--card-ink)) right bottom / calc(12 * var(--u)) 1px,
+    linear-gradient(var(--card-ink), var(--card-ink)) right bottom / 1px calc(12 * var(--u));
+  background-repeat: no-repeat;
+}
+
+/* "Full screen", shown on hover. */
+.deck-shots__expand {
+  position: absolute;
+  right: calc(14 * var(--u));
+  bottom: calc(14 * var(--u));
+  display: inline-flex;
+  align-items: center;
+  gap: calc(6 * var(--u));
+  padding: calc(4 * var(--u)) calc(8 * var(--u));
+  border: 1px solid var(--card-inline);
+  border-radius: calc(4 * var(--u));
+  background: var(--card-bg-2);
+  font-family: var(--font-mono);
+  font-size: max(8px, calc(9.5 * var(--u)));
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(0, calc(4 * var(--u)), 0);
+  transition: opacity var(--dur) var(--ease-out), transform var(--dur) var(--ease-out);
+}
+
+.deck-shots__expand svg {
+  width: calc(12 * var(--u));
+  height: calc(12 * var(--u));
+  min-width: 10px;
+  min-height: 10px;
+}
+
+.deck-shots__view:hover,
+.deck-shots__view:focus-visible {
+  border-color: var(--card-ink);
+  outline: none;
+}
+
+.deck-shots__view:hover .deck-shots__expand,
+.deck-shots__view:focus-visible .deck-shots__expand {
+  opacity: 1;
+  transform: none;
+}
+
+/* ‹ › on the shot's sides. */
+.deck-shots__nav button {
+  position: absolute;
+  top: calc(50% - 15 * var(--u));
+  display: grid;
+  place-items: center;
+  width: calc(30 * var(--u));
+  height: calc(30 * var(--u));
+  min-width: 26px;
+  min-height: 26px;
+  padding: 0;
+  border: 1px solid var(--card-line);
+  border-radius: calc(5 * var(--u));
+  background: var(--card-bg-2);
+  color: var(--text);
+  cursor: pointer;
+  transition: color var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out);
+}
+
+.deck-shots__nav button:first-child {
+  left: calc(10 * var(--u));
+}
+
+.deck-shots__nav button:last-child {
+  right: calc(10 * var(--u));
+}
+
+.deck-shots__nav svg {
+  width: calc(14 * var(--u));
+  height: calc(14 * var(--u));
+  min-width: 12px;
+  min-height: 12px;
+}
+
+.deck-shots__nav button:hover,
+.deck-shots__nav button:focus-visible {
+  border-color: var(--card-ink);
+  color: var(--card-ink);
+  outline: none;
+}
+
+/* The column of shots, the current one lit. */
+.deck-shots__strip {
+  display: flex;
+  flex-direction: column;
+  gap: calc(6 * var(--u));
+}
+
+.deck-shots__thumb {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--card-inline);
+  border-radius: calc(3 * var(--u));
+  background: var(--card-bg-2);
+  cursor: pointer;
+  opacity: 0.5;
+  transition: opacity var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out);
+}
+
+.deck-shots__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.deck-shots__thumb:hover,
+.deck-shots__thumb:focus-visible {
+  opacity: 0.85;
+  outline: none;
+}
+
+.deck-shots__thumb.is-current {
+  opacity: 1;
+  border-color: var(--card-ink);
+}
+
+/* No shots yet: an empty frame the size of the large shot. */
+.deck-shots__none {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  margin-right: calc(var(--strip-w) + 8 * var(--u));
+  border: 1px dashed var(--card-line);
+  border-radius: calc(4 * var(--u));
+  font-family: var(--font-mono);
+  font-size: max(9px, calc(10 * var(--u)));
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+/* Landscape: the write-up takes the heading's place while it's open. */
+@media not all and (max-aspect-ratio: 4/5) {
+  .works__head {
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+
+  .works:has(.project-deck.is-info) .works__head {
+    opacity: 0;
+    transform: translate3d(0, calc(-10 * var(--u)), 0);
+    pointer-events: none;
+  }
+}
+
+/* ── Upright screens: the played card stays in the hand, and the
+      write-up sits in the flow above it, in one column ────────── */
+@media (max-aspect-ratio: 4/5) {
+  .project-deck--showcase {
+    --sink: calc(var(--card-h) * 0.4);
+    --strip-w: calc(48 * var(--u));
+  }
+
+  .project-deck.is-info .project-deck__stage {
+    height: auto;
+    padding-bottom: calc(var(--lift) + var(--card-h) - var(--sink) + var(--detail-gap));
+  }
+
+  .deck-detail {
+    left: 0;
+    height: auto;
+    transform: translate3d(0, calc(20 * var(--u)), 0);
+  }
+
+  .project-deck.is-info .deck-detail {
+    position: relative;
+    bottom: auto;
+  }
+
+  .deck-detail.is-shown {
+    transition-delay: 0.15s, 0.15s, 0s;
+  }
+
+  .deck-detail::before {
+    top: auto;
+    bottom: -1px;
+    left: calc(50% - 50 * var(--u));
+    width: calc(100 * var(--u));
+    height: 2px;
+  }
+
+  .deck-detail__head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(14 * var(--u));
+    padding: calc(16 * var(--u)) calc(16 * var(--u)) calc(14 * var(--u));
+  }
+
+  .deck-detail__heading {
+    padding-right: calc(44 * var(--u));
+  }
+
+  .deck-detail__title {
+    font-size: calc(24 * var(--u));
+  }
+
+  .deck-detail__body {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: calc(18 * var(--u));
+    padding: calc(14 * var(--u)) calc(16 * var(--u)) calc(18 * var(--u));
+  }
+
+  .deck-detail__section--stack {
+    margin-top: 0;
+  }
+
+  /* Narrow: the shots run in a row under the large one. */
+  .deck-shots {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .deck-shots__strip {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .deck-shots__none {
+    margin-right: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck-detail,
+  .deck-detail.is-shown,
+  .project-deck--showcase .deck-card,
+  .project-deck--showcase.is-info .deck-card.is-active {
+    transition-duration: 0.01s;
+    transition-delay: 0s;
+  }
+}
+
+/* ==========================================================================
+   Spread (Projects): the whole hand laid out face up on the table, in
+   rows that run the full width of the section: 4 across on wide screens,
+   2 on upright ones, 8 cards a page (‹ › turn the page past 8). The same cards glide there from the hand, dealt one
+   after another, and back again. Each card's cell comes from --c4/--r4
+   (or --c2/--r2), set on the card.
+   ========================================================================== */
+
+.project-deck--showcase {
+  --g-cols: 4;
+  --g-rows: var(--rows4, 2);
+  --g-gy: calc(28 * var(--u)); /* between the rows */
+  --g-floor: calc(10 * var(--u)); /* the bottom row's distance off the stage floor */
+  --g-top: calc(24 * var(--u)); /* room above the top row for a picked card */
+  /* A card's size on the table: full size, so the faces read clearly
+     (and draw crisp, unscaled). The stage grows to hold the rows. */
+  --g-s: 1;
+  --g-cw: calc(var(--card-w) * var(--g-s));
+  --g-ch: calc(var(--card-h) * var(--g-s));
+}
+
+.project-deck--showcase .deck-card {
+  --col: var(--c4);
+  --row: var(--r4);
+}
+
+/* Each card goes to its cell. Across: the first column's left edge and
+   the last column's right edge sit on the section's edges (100cqw is the
+   stage's width), the rest evenly between; cards on other pages wait a
+   stage's width away (--pg pages), so turning the page slides them in.
+   Up: the card scales about its
+   transform-origin (50% 115%), which drops its centre by
+   0.65 × card-h × (1 − s); the lift makes up for that. */
+.project-deck.is-spread .deck-card {
+  transform:
+    translate3d(
+      calc(
+        var(--g-cw) / 2 + var(--col) * (100cqw - var(--g-cw)) / (var(--g-cols) - 1) - 50cqw +
+          var(--pg) * (100cqw + 80 * var(--u))
+      ),
+      calc(
+        -1 * (var(--g-floor) + var(--g-ch) / 2 + (var(--g-rows) - 1 - var(--row)) * (var(--g-ch) + var(--g-gy)) -
+          var(--lift) - var(--card-h) / 2) -
+          0.65 * var(--card-h) * (1 - var(--g-s))
+      ),
+      0
+    )
+    scale(var(--g-s));
+  transition-delay: calc(var(--n) * 40ms); /* dealt one by one */
+}
+
+/* On the table no card leads, so none is dimmed. */
+.project-deck.is-spread .deck-card__shade {
+  opacity: 0;
+}
+
+/* Picking from the table: the card rises straight up. */
+@media (hover: hover) {
+  .project-deck.is-spread .deck-card:not(.is-hidden):hover .deck-card__lift {
+    transform: translate3d(0, calc(-14 * var(--u)), 0);
+  }
+}
+
+/* The hand's controls rest while it's spread out. */
+.project-deck__arrow {
+  transition: opacity 0.3s ease, color var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out),
+    background-color var(--dur) var(--ease-out);
+}
+
+/* …unless there's more than one page of them: then ‹ › turn the page. */
+.project-deck.is-spread:not(.has-pages) .project-deck__arrow {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.project-deck__arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+  pointer-events: none;
+}
+
+.project-deck.is-spread .project-deck__timer {
+  visibility: hidden;
+}
+
+/* The stage grows to hold the rows at full size; the section grows with
+   it (the table is taller than one screen). The height eases over the
+   same time the cards glide, so the cards (anchored to the stage's
+   floor) and everything below move together instead of jumping. */
+.project-deck--showcase .project-deck__stage {
+  transition: height var(--glide) var(--ease-glide);
+}
+
+.project-deck.is-spread .project-deck__stage {
+  height: calc(
+    var(--g-rows) * var(--g-ch) + (var(--g-rows) - 1) * var(--g-gy) + var(--g-floor) + var(--g-top)
+  );
+}
+
+/* Upright screens: two across, and the stage grows to hold the rows. */
+@media (max-aspect-ratio: 4/5) {
+  .project-deck--showcase {
+    --g-s: 0.74;
+    --g-cols: 2;
+    --g-rows: var(--rows2, 4);
+    --g-gy: calc(14 * var(--u));
+    --g-floor: calc(20 * var(--u));
+    --g-top: calc(20 * var(--u));
+  }
+
+  .project-deck--showcase .deck-card {
+    --col: var(--c2);
+    --row: var(--r2);
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-deck.is-spread .deck-card {
+    transition-delay: 0s;
+  }
+}

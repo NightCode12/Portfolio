@@ -1,23 +1,26 @@
-import html from "../assets/icons/html5.svg";
-import css from "../assets/icons/css3.svg";
-import javascript from "../assets/icons/javascript.svg";
-import react from "../assets/icons/react.svg";
-import nextjs from "../assets/icons/nextdotjs.svg";
-import n8n from "../assets/icons/n8n.svg";
-import zapier from "../assets/icons/zapier.svg";
-import claude from "../assets/icons/claude.svg";
-import chatgpt from "../assets/icons/openai.svg";
-import supabase from "../assets/icons/supabase.svg";
-import vercel from "../assets/icons/vercel.svg";
-import figma from "../assets/icons/figma.svg";
-import canva from "../assets/icons/canva.svg";
-import vscode from "../assets/icons/vscode.svg";
+import html from "../assets/icons/mono/html5.svg";
+import css from "../assets/icons/mono/css.svg";
+import javascript from "../assets/icons/mono/javascript.svg";
+import react from "../assets/icons/mono/react.svg";
+import nextjs from "../assets/icons/mono/nextdotjs.svg";
+import n8n from "../assets/icons/mono/n8n.svg";
+import zapier from "../assets/icons/mono/zapier.svg";
+import claude from "../assets/icons/mono/claude.svg";
+import chatgpt from "../assets/icons/mono/openai.svg";
+import supabase from "../assets/icons/mono/supabase.svg";
+import vercel from "../assets/icons/mono/vercel.svg";
+import postgres from "../assets/icons/mono/postgresql.svg";
+import nodejs from "../assets/icons/mono/nodedotjs.svg";
+import python from "../assets/icons/mono/python.svg";
+import docker from "../assets/icons/mono/docker.svg";
+import figma from "../assets/icons/mono/figma.svg";
+import canva from "../assets/icons/mono/canva.svg";
+import vscode from "../assets/icons/mono/visualstudiocode.svg";
 
 /**
- * Every logo is vendored locally as an SVG — nothing waits on a CDN.
- * The six brands with no full-colour mark (Next.js, Vercel, ChatGPT,
- * Claude, n8n, Zapier) have their brand hex baked into the file, so
- * every icon here renders the same way: a plain <img>.
+ * Every logo is vendored locally as a one-colour SVG (Simple Icons), so the
+ * Skills section can paint them all in the theme's ink, like the hero
+ * ticker. Nothing waits on a CDN.
  */
 export const skillGroups = [
   {
@@ -45,21 +48,25 @@ export const skillGroups = [
   },
   {
     key: "platform",
-    label: "Backend & platform",
-    blurb: "Where the work ships",
+    label: "Backend & data",
+    blurb: "Servers, data & auth",
     skills: [
       { name: "Supabase", level: "Database & auth", icon: supabase },
-      { name: "Vercel", level: "Deploys & previews", icon: vercel },
+      { name: "PostgreSQL", level: "SQL & data models", icon: postgres },
+      { name: "Node.js", level: "Express APIs & servers", icon: nodejs },
+      { name: "Python", level: "FastAPI services", icon: python },
+      { name: "Docker", level: "Containerised services", icon: docker },
     ],
   },
   {
     key: "design",
     label: "Design & tooling",
-    blurb: "Shaping it first",
+    blurb: "Shaping it, then shipping it",
     skills: [
       { name: "Figma", level: "UI design", icon: figma },
       { name: "Canva", level: "Visual content", icon: canva },
       { name: "VS Code", level: "Daily workspace", icon: vscode },
+      { name: "Vercel", level: "Deploys & previews", icon: vercel },
     ],
   },
 ];

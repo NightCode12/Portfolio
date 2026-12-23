@@ -1,257 +1,545 @@
+/* ==========================================================================
+   Hero — a star atlas.
+   A huge display name over the real Scorpius constellation, an atlas grid,
+   observatory labels, and a crosshair that reads out the sky under the
+   pointer. Colours come from the theme tokens: deep space in dark mode,
+   a cool overcast sky in light mode.
+   ========================================================================== */
+
 .hero {
   position: relative;
+  isolation: isolate;
+  overflow: hidden;
   min-height: 100svh;
-  display: grid;
-  align-items: center;
-  padding-top: calc(var(--header-h) + var(--sp-7));
-  padding-bottom: calc(var(--sp-8) + var(--sp-6));
-}
-
-.hero__inner {
-  display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
-  gap: clamp(32px, 5vw, 72px);
-  align-items: center;
-}
-
-.hero__copy {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--sp-5);
+  padding: calc(var(--header-h) + 24 * var(--u)) 0 0;
+  background: var(--sky);
+
+  /* Every size in the hero is a multiple of --u (see tokens.css), so it
+     scales as one picture with the screen. */
+  --content-w: calc(1320 * var(--u));
 }
 
-/* ── Headline ──────────────────────────────────────────────── */
-.hero__title {
-  font-size: var(--fs-h1);
-  font-weight: 700;
-  line-height: 1.08;
-  letter-spacing: -0.035em;
+/* Star field canvas behind everything. */
+.hero__sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  animation: fade-in 1.4s var(--ease-out) 0.1s forwards;
 }
 
-.hero__name {
-  background: linear-gradient(100deg, var(--accent), #2aa197 55%, var(--accent));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+/* A calm ground behind the copy, and a fade at the bottom into the page. */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, transparent 78%, var(--bg) 100%),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--bg) 50%, transparent) 0%,
+      color-mix(in srgb, var(--bg) 12%, transparent) 50%,
+      transparent 70%
+    );
 }
 
-.hero__role {
-  color: var(--text-muted);
-  font-size: 0.55em;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 1.3;
-  display: inline-block;
-  margin-top: var(--sp-3);
+/* Dark mode: faint cosmic grain over the nebulae. */
+[data-theme="dark"] .hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  /* No blend mode: blending makes every moving thing under the grain
+     re-composite the whole hero each frame. A faint plain layer looks
+     much the same and is drawn once. */
+  opacity: 0.07;
+  will-change: transform;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.75 0 0 0 0 0.78 0 0 0 0 1 0 0 0 0.3 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-.hero__subtitle {
-  max-width: 50ch;
-  font-size: var(--fs-lead);
-  color: var(--text-muted);
-  line-height: 1.75;
+/* Light mode: a fine paper grain over the sky. */
+[data-theme="light"] .hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.16;
+  will-change: transform;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.32 0 0 0 0 0.35 0 0 0 0.3 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-.hero__cta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-3);
+/* ── Atlas grid ────────────────────────────────────────────── */
+.hero__grid {
+  --grid-line: rgba(217, 164, 65, 0.07);
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: calc(96 * var(--u)) calc(96 * var(--u));
+  background-position: center center;
+  -webkit-mask-image: radial-gradient(ellipse 60% 70% at 70% 45%, #000 20%, transparent 75%);
+  mask-image: radial-gradient(ellipse 60% 70% at 70% 45%, #000 20%, transparent 75%);
+  opacity: 0;
+  animation: fade-in 1.6s var(--ease-out) 0.2s forwards;
 }
 
-/* ── Stats ─────────────────────────────────────────────────── */
+[data-theme="light"] .hero__grid {
+  --grid-line: rgba(31, 58, 95, 0.08);
+}
+
+/* ── The constellation, with the stats under it ────────────── */
+/* Its right edge lines up with the right edge of the content. */
+.hero__figure {
+  --chart-w: calc(540 * var(--u));
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--header-h) + 18 * var(--u));
+  right: calc((100% - var(--content-w)) / 2);
+  width: var(--chart-w);
+  pointer-events: none;
+}
+
+/* One row, centred under the stars: the number, then its label. The
+   chart's bottom edge is empty sky, so the row tucks up into it. */
 .hero__stats {
   display: flex;
-  flex-wrap: wrap;
-  gap: clamp(24px, 4vw, 48px);
-  padding-top: var(--sp-5);
-  margin-top: var(--sp-1);
-  border-top: 1px solid var(--border);
-  width: 100%;
+  justify-content: center;
+  margin-top: calc(var(--chart-w) * -0.06);
+  pointer-events: auto;
+}
+
+.hero__stat {
+  display: flex;
+  flex-direction: row-reverse; /* <dt> label comes first in the markup */
+  justify-content: flex-end;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  padding-inline: calc(22 * var(--u));
+  border-left: 1px solid var(--border);
+}
+
+.hero__stat:first-child {
+  border-left: 0;
 }
 
 .hero__stat-value {
-  font-size: 1.6rem;
+  font-family: var(--font-display);
+  font-size: max(16px, calc(30 * var(--u)));
   font-weight: 700;
+  line-height: 1;
   letter-spacing: -0.03em;
-  line-height: 1.1;
+  white-space: nowrap;
 }
 
 .hero__stat-label {
-  margin-top: 2px;
-  font-size: var(--fs-sm);
-  color: var(--text-muted);
+  max-width: 9em;
+  font-family: var(--font-mono);
+  font-size: max(8.5px, calc(10 * var(--u)));
+  line-height: 1.35;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-faint);
 }
 
-/* ── Availability, shown as the last stat ──────────────────── */
 .hero__stat--status .hero__stat-value {
   display: inline-flex;
   align-items: center;
-  gap: var(--sp-2);
+  gap: calc(8 * var(--u));
   color: var(--accent);
 }
 
 .hero__status-dot {
-  width: 9px;
-  height: 9px;
+  width: calc(9 * var(--u));
+  height: calc(9 * var(--u));
   border-radius: 50%;
   background: var(--accent);
   animation: pulse-ring 2.4s var(--ease-out) infinite;
 }
 
-/* ── Floating code card ────────────────────────────────────── */
-.hero__visual {
-  display: flex;
-  justify-content: center;
-  perspective: 1200px;
-}
-
-.hero__card {
-  width: 100%;
-  max-width: 420px;
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.25));
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow);
-  overflow: hidden;
-  transform: rotateY(-6deg) rotateX(3deg);
-  transition: transform var(--dur-slow) var(--ease-out), box-shadow var(--dur-slow) var(--ease-out);
-}
-
-.hero__card:hover {
-  transform: rotateY(0deg) rotateX(0deg) translateY(-6px);
-  box-shadow: var(--shadow-lg), 0 0 0 1px var(--accent-soft);
-}
-
-.hero__card-bar {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  padding: var(--sp-3) var(--sp-4);
-  border-bottom: 1px solid var(--border);
-  background: var(--tint);
-}
-
-.hero__dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-}
-
-.hero__dot--red { background: #f87171; }
-.hero__dot--yellow { background: #facc15; }
-.hero__dot--green { background: #34d399; }
-
-.hero__card-file {
-  margin-left: auto;
-  font-size: 0.72rem;
-  color: var(--text-faint);
-  letter-spacing: 0.04em;
-}
-
-.hero__card-body {
-  padding: var(--sp-5);
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-3);
-}
-
-.hero__card-title {
-  font-size: var(--fs-h3);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.hero__card-text {
-  color: var(--text-muted);
-  font-size: var(--fs-base);
-  line-height: 1.7;
-}
-
-/* ── Scroll cue ────────────────────────────────────────────── */
-.hero__scroll {
+/* ── Crosshair ─────────────────────────────────────────────── */
+.crosshair {
   position: absolute;
-  left: 50%;
-  bottom: var(--sp-6);
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--sp-2);
-  font-size: 0.68rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--text-faint);
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
   opacity: 0;
-  animation: fade-in var(--dur-slow) var(--ease-out) 1s forwards;
-  transition: color var(--dur) var(--ease-out);
+  transition: opacity var(--dur) var(--ease-out);
+  /* The lines fade out away from the pointer. */
+  -webkit-mask-image: radial-gradient(320px at var(--cx, 50%) var(--cy, 50%), #000, transparent);
+  mask-image: radial-gradient(320px at var(--cx, 50%) var(--cy, 50%), #000, transparent);
 }
 
-.hero__scroll:hover {
+.crosshair.is-active {
+  opacity: 1;
+}
+
+.crosshair__h,
+.crosshair__v {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: var(--accent-line);
+}
+
+.crosshair__h {
+  width: 100%;
+  height: 1px;
+  transform: translateY(var(--cy, 0));
+}
+
+.crosshair__v {
+  width: 1px;
+  height: 100%;
+  transform: translateX(var(--cx, 0));
+}
+
+.crosshair__label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translate(calc(var(--cx, 0px) + 16px), calc(var(--cy, 0px) + 14px));
+  font-family: var(--font-mono);
+  font-size: max(10px, calc(11 * var(--u)));
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.crosshair.is-locked .crosshair__label {
   color: var(--accent);
 }
 
-.hero__scroll-line {
-  width: 1px;
-  height: 36px;
-  background: linear-gradient(to bottom, transparent, var(--border-strong));
+/* Moved above-left of the pointer when it would cover the Antares callout. */
+.crosshair.is-flipped .crosshair__label {
+  transform: translate(
+    calc(var(--cx, 0px) - 100% - 16px),
+    calc(var(--cy, 0px) - 100% - 14px)
+  );
+}
+
+.crosshair.is-muted .crosshair__label {
+  opacity: 0;
+}
+
+/* ── Layout ────────────────────────────────────────────────── */
+.hero__inner {
   position: relative;
-  overflow: hidden;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: var(--content-w);
+  max-width: none;
+  margin-inline: auto;
+  padding: 0;
 }
 
-.hero__scroll-line::after {
+/* Observatory header line */
+.hero__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: calc(24 * var(--u));
+  padding-block: calc(12 * var(--u));
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: max(9px, calc(11.2 * var(--u)));
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.hero__meta-time {
+  color: var(--accent);
+}
+
+/* ── Name ──────────────────────────────────────────────────── */
+/* Auto margins above the title and below the body centre the group. */
+.hero__title {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: auto;
+  padding-top: calc(54 * var(--u));
+}
+
+.hero__hello {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  margin-left: 0.4em;
+  font-family: var(--font-mono);
+  font-size: max(10px, calc(15 * var(--u)));
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.hero__hello::before {
   content: "";
-  position: absolute;
-  inset: 0;
+  width: calc(36 * var(--u));
+  height: 1px;
   background: var(--accent);
-  animation: scroll-cue 2s var(--ease-out) infinite;
 }
 
-@keyframes scroll-cue {
-  0% { transform: translateY(-100%); }
-  60%, 100% { transform: translateY(100%); }
+.hero__name {
+  position: relative;
+  font-family: var(--font-display);
+  font-size: calc(160 * var(--u));
+  font-weight: 900;
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  padding-right: 0.04em; /* room for the gradient to reach the last letter */
+  margin-left: -0.04em;
+  background: var(--accent-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
-/* ── Responsive ────────────────────────────────────────────── */
-@media (max-width: 900px) {
+[data-theme="dark"] .hero__name {
+  filter: drop-shadow(0 calc(14 * var(--u)) calc(50 * var(--u)) rgba(217, 164, 65, 0.16));
+}
+
+/* ── Role, pitch, actions (one column under the name) ──────── */
+.hero__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(16 * var(--u));
+  max-width: calc(520 * var(--u));
+  margin: calc(36 * var(--u)) 0 auto;
+  padding-bottom: calc(54 * var(--u));
+}
+
+.hero__role {
+  font-family: var(--font-display);
+  font-size: calc(34 * var(--u));
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+
+.hero__role span {
+  display: block;
+  color: var(--text-muted);
+}
+
+.hero__pitch {
+  display: flex;
+  flex-direction: column;
+  gap: calc(24 * var(--u));
+}
+
+.hero__subtitle {
+  font-size: max(13px, calc(16.5 * var(--u)));
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+
+.hero__cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(12 * var(--u));
+}
+
+.hero__cta .btn {
+  border-radius: calc(6 * var(--u));
+  font-size: max(12px, calc(13.5 * var(--u)));
+  padding: max(9px, calc(13 * var(--u))) max(16px, calc(26 * var(--u)));
+}
+
+/* Solid tints, not backdrop blurs: the sky behind redraws constantly,
+   and a blur over it would be recomputed every frame. */
+.hero .btn--ghost {
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+}
+
+[data-theme="light"] .hero .btn--ghost {
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: var(--shadow-sm);
+}
+
+[data-theme="light"] .hero .btn--primary {
+  box-shadow: 0 10px 30px rgba(15, 20, 28, 0.28);
+}
+
+/* ── Bottom band: stats + tools ticker ─────────────────────── */
+.hero__band {
+  position: relative;
+  z-index: 1;
+  border-top: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+}
+
+.hero__band-inner {
+  display: flex;
+  align-items: center;
+  width: var(--content-w);
+  max-width: none;
+  margin-inline: auto;
+  padding: calc(18 * var(--u)) 0;
+}
+
+/* Tools ticker, faded at both ends. */
+.hero__ticker {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+
+.hero__ticker-track {
+  display: flex;
+  width: max-content;
+  animation: ticker 48s linear infinite;
+}
+
+.hero__ticker:hover .hero__ticker-track {
+  animation-play-state: paused;
+}
+
+.hero__tool {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  padding-right: calc(26 * var(--u));
+  font-family: var(--font-display);
+  font-size: max(12px, calc(16.8 * var(--u)));
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* The logo is used as a mask and filled with the text colour, so it
+   always matches the name beside it, in both themes. */
+.hero__tool-icon {
+  flex-shrink: 0;
+  width: 1.07em;
+  height: 1.07em;
+  background-color: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+/* The star between tools takes the text colour too. */
+.hero__tool::after {
+  content: "✦";
+  margin-left: calc(16 * var(--u));
+  font-size: 0.66em;
+  color: currentColor;
+}
+
+@keyframes ticker {
+  to { transform: translateX(-50%); }
+}
+
+/* ── Upright screens: phones and tablets held vertically ─────────
+   A taller-than-wide screen gets its own composition, drawn at 390×844
+   and scaled the same way: the constellation on top, the text below it.
+   A desktop window keeps the desktop composition at any size. */
+@media (max-aspect-ratio: 4/5) {
   .hero {
-    min-height: auto;
-    padding-bottom: var(--sp-8);
+    --content-w: calc(350 * var(--u));
   }
 
-  .hero__inner {
-    grid-template-columns: 1fr;
-    gap: var(--sp-7);
+  /* The stars fill the middle 13–89% of the chart's height, so the
+     text offset comes from the chart's own size (plus the stats row)
+     and never overlaps it. */
+  .hero__figure {
+    --chart-w: calc(366 * var(--u));
+    top: calc(var(--header-h) + 64 * var(--u) - var(--chart-w) * 0.12);
+    right: calc((100% - var(--chart-w)) / 2);
   }
 
-  .hero__card {
-    transform: none;
-    max-width: none;
+  .hero__title {
+    margin-top: 0;
+    padding-top: calc(366 * 0.78 * var(--u) + 56 * var(--u)); /* chart + stats row */
   }
 
-  .hero__card:hover {
-    transform: translateY(-4px);
+  .hero__stat {
+    gap: calc(7 * var(--u));
+    padding-inline: calc(12 * var(--u));
   }
 
-  .hero__scroll {
+  .hero__stat-value {
+    font-size: max(15px, calc(21 * var(--u)));
+  }
+
+  .hero__stat-label {
+    font-size: max(8px, calc(8.5 * var(--u)));
+    letter-spacing: 0.12em;
+  }
+
+  .hero__meta-mid {
     display: none;
   }
-}
 
-@media (max-width: 560px) {
+  .hero__hello {
+    font-size: max(10px, calc(12.5 * var(--u)));
+  }
+
+  .hero__name {
+    font-size: calc(86 * var(--u));
+  }
+
+  .hero__body {
+    max-width: none;
+    margin-top: calc(24 * var(--u));
+    padding-bottom: calc(32 * var(--u));
+  }
+
+  .hero__role {
+    font-size: calc(22.4 * var(--u));
+  }
+
+  .hero__subtitle {
+    font-size: max(13px, calc(15.5 * var(--u)));
+  }
+
   .hero__cta {
     width: 100%;
   }
 
   .hero__cta .btn {
-    flex: 1 1 160px;
+    flex: 1 1 0;
   }
 
-  .hero__stats {
-    gap: var(--sp-5) var(--sp-6);
+  .hero::before {
+    background:
+      linear-gradient(180deg, transparent 78%, var(--bg) 100%),
+      linear-gradient(
+        180deg,
+        transparent 30%,
+        color-mix(in srgb, var(--bg) 40%, transparent) 70%
+      );
   }
 
-  .hero__stat-value {
-    font-size: 1.35rem;
+  .hero__tool {
+    font-size: max(12px, calc(15 * var(--u)));
   }
+}
+
+/* Off screen, the hero's endless animations pause (Hero.jsx sets this). */
+.hero.is-offscreen *,
+.hero.is-offscreen *::before,
+.hero.is-offscreen *::after {
+  animation-play-state: paused !important;
 }

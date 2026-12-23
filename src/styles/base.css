@@ -12,7 +12,6 @@
 }
 
 html {
-  color-scheme: light;
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -24,6 +23,9 @@ body {
   color: var(--text);
   line-height: 1.65;
   overflow-x: hidden;
+  transition:
+    background-color var(--dur) var(--ease-out),
+    color var(--dur) var(--ease-out);
 }
 
 /* Ambient glow behind the page — one element, no repaint cost. */
@@ -34,9 +36,9 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(60rem 40rem at 78% -10%, rgba(45, 212, 191, 0.1), transparent 60%),
-    radial-gradient(48rem 34rem at 6% 22%, rgba(15, 118, 110, 0.06), transparent 62%),
-    radial-gradient(52rem 38rem at 50% 108%, rgba(15, 118, 110, 0.05), transparent 64%);
+    radial-gradient(60rem 40rem at 78% -10%, var(--ambient-1), transparent 60%),
+    radial-gradient(48rem 34rem at 6% 22%, var(--ambient-2), transparent 62%),
+    radial-gradient(52rem 38rem at 50% 108%, var(--ambient-3), transparent 64%);
 }
 
 body.is-locked {
@@ -86,6 +88,13 @@ textarea {
 }
 *::-webkit-scrollbar-thumb:hover {
   background: var(--tint-strong);
+}
+
+/* Entrance animations start some items off to the side; clip that so
+   phones never get a sideways scroll. `clip` (unlike `hidden`) makes no
+   scroll container, so nothing else about layout changes. */
+main {
+  overflow-x: clip;
 }
 
 /* ── Section shell ─────────────────────────────────────────
@@ -242,7 +251,7 @@ textarea {
 }
 
 .btn--primary {
-  background: var(--accent);
+  background: var(--accent-fill);
   color: var(--accent-ink);
   box-shadow: 0 8px 28px var(--accent-glow);
 }
@@ -274,6 +283,18 @@ textarea {
 
 .btn--down:hover:not(:disabled) .btn__arrow {
   transform: translateY(3px);
+}
+
+/* ── Scorpio mark ──────────────────────────────────────────── */
+.scorpio-mark {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+}
+
+.scorpio-mark__sting {
+  stroke: var(--scorpio);
 }
 
 /* ── Icon button ───────────────────────────────────────────── */

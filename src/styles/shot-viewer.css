@@ -1,0 +1,288 @@
+/* ==========================================================================
+   Shot viewer — a project's screenshots full screen, in the star chart's
+   language: the page colour as the backdrop (solid, no blur, so nothing
+   behind it has to be re-painted), brass crop marks around the shot and a
+   numbered filmstrip of every shot. Sizes are multiples of --u.
+   ========================================================================== */
+
+.shot-viewer {
+  --sv-bar: calc(64 * var(--u));
+  --sv-strip: calc(84 * var(--u));
+
+  position: fixed;
+  inset: 0;
+  z-index: 300; /* over the header and the project modal */
+  display: grid;
+  grid-template-rows: var(--sv-bar) minmax(0, 1fr) auto;
+  padding: 0 calc(28 * var(--u)) calc(20 * var(--u));
+  background:
+    linear-gradient(to right, var(--tint) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--tint) 1px, transparent 1px),
+    var(--bg);
+  background-size: calc(48 * var(--u)) calc(48 * var(--u)), calc(48 * var(--u)) calc(48 * var(--u)), auto;
+  outline: none;
+  animation: shot-viewer-in 0.28s var(--ease-out);
+}
+
+.shot-viewer.is-closing {
+  animation: shot-viewer-out 0.2s ease forwards;
+}
+
+@keyframes shot-viewer-in {
+  from { opacity: 0; }
+}
+
+@keyframes shot-viewer-out {
+  to { opacity: 0; }
+}
+
+/* ── Top bar ───────────────────────────────────────────────── */
+.shot-viewer__bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: calc(16 * var(--u));
+  border-bottom: 1px solid var(--border);
+}
+
+.shot-viewer__title {
+  display: flex;
+  align-items: baseline;
+  gap: calc(14 * var(--u));
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: max(14px, calc(18 * var(--u)));
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.shot-viewer__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shot-viewer__title span:first-child {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: max(9px, calc(10.5 * var(--u)));
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  color: var(--accent);
+}
+
+.shot-viewer__count {
+  font-family: var(--font-mono);
+  font-size: max(11px, calc(13 * var(--u)));
+  letter-spacing: 0.16em;
+  color: var(--accent);
+}
+
+.shot-viewer__count span {
+  color: var(--text-faint);
+}
+
+.shot-viewer__bar .shot-viewer__btn {
+  justify-self: end;
+}
+
+/* ── Buttons (close, ‹ ›) ──────────────────────────────────── */
+.shot-viewer__btn {
+  display: grid;
+  place-items: center;
+  width: calc(42 * var(--u));
+  height: calc(42 * var(--u));
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: calc(6 * var(--u));
+  background: var(--bg-soft);
+  color: var(--text);
+  cursor: pointer;
+  transition: color var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out),
+    background-color var(--dur) var(--ease-out);
+}
+
+.shot-viewer__btn svg {
+  width: calc(18 * var(--u));
+  height: calc(18 * var(--u));
+  min-width: 14px;
+  min-height: 14px;
+}
+
+.shot-viewer__btn:hover,
+.shot-viewer__btn:focus-visible {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent);
+  outline: none;
+}
+
+/* ── The shot ──────────────────────────────────────────────── */
+.shot-viewer__body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: calc(24 * var(--u));
+  min-height: 0;
+  padding-block: calc(26 * var(--u));
+}
+
+.shot-viewer__frame {
+  position: relative;
+  justify-self: center;
+  max-width: 100%;
+  max-height: 100%;
+  margin: 0;
+  line-height: 0;
+}
+
+.shot-viewer__img {
+  display: block;
+  max-width: 100%;
+  /* The row's height: everything but the bar, the strip and the gaps. */
+  max-height: calc(100svh - var(--sv-bar) - var(--sv-strip) - 92 * var(--u));
+  width: auto;
+  height: auto;
+  border: 1px solid var(--accent-line);
+  border-radius: calc(4 * var(--u));
+  background: var(--bg-soft) center / cover no-repeat;
+  box-shadow: var(--shadow-lg);
+  animation: shot-viewer-shot 0.35s var(--ease-out);
+}
+
+@keyframes shot-viewer-shot {
+  from { opacity: 0; transform: translate3d(0, calc(8 * var(--u)), 0); }
+}
+
+/* Crop marks just outside the shot, like the chart's reticle. */
+.shot-viewer__corner {
+  position: absolute;
+  width: calc(16 * var(--u));
+  height: calc(16 * var(--u));
+  border: 0 solid var(--accent);
+  pointer-events: none;
+}
+
+.shot-viewer__corner--tl { top: calc(-10 * var(--u)); left: calc(-10 * var(--u)); border-top-width: 1px; border-left-width: 1px; }
+.shot-viewer__corner--tr { top: calc(-10 * var(--u)); right: calc(-10 * var(--u)); border-top-width: 1px; border-right-width: 1px; }
+.shot-viewer__corner--bl { bottom: calc(-10 * var(--u)); left: calc(-10 * var(--u)); border-bottom-width: 1px; border-left-width: 1px; }
+.shot-viewer__corner--br { bottom: calc(-10 * var(--u)); right: calc(-10 * var(--u)); border-bottom-width: 1px; border-right-width: 1px; }
+
+/* ── Filmstrip ─────────────────────────────────────────────── */
+.shot-viewer__strip {
+  display: flex;
+  justify-content: center;
+  gap: calc(10 * var(--u));
+  height: var(--sv-strip);
+  padding-top: calc(12 * var(--u));
+  overflow-x: auto;
+  border-top: 1px solid var(--border);
+  scrollbar-width: none;
+}
+
+.shot-viewer__thumb {
+  position: relative;
+  flex: 0 0 auto;
+  height: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: calc(4 * var(--u));
+  background: var(--bg-soft);
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out);
+}
+
+.shot-viewer__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.shot-viewer__thumb span {
+  position: absolute;
+  left: calc(5 * var(--u));
+  bottom: calc(4 * var(--u));
+  padding: 1px calc(4 * var(--u));
+  border-radius: 2px;
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: max(8px, calc(9 * var(--u)));
+  line-height: 1.4;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+.shot-viewer__thumb:hover,
+.shot-viewer__thumb:focus-visible {
+  opacity: 0.9;
+  outline: none;
+}
+
+.shot-viewer__thumb.is-current {
+  opacity: 1;
+  border-color: var(--accent);
+}
+
+.shot-viewer__thumb.is-current span {
+  color: var(--accent);
+}
+
+/* ── Upright screens: arrows under the shot ────────────────── */
+@media (max-aspect-ratio: 4/5) {
+  .shot-viewer {
+    --sv-bar: calc(60 * var(--u));
+    --sv-strip: calc(62 * var(--u));
+    padding: 0 calc(16 * var(--u)) calc(16 * var(--u));
+  }
+
+  .shot-viewer__bar {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  .shot-viewer__body {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
+    row-gap: calc(18 * var(--u));
+  }
+
+  .shot-viewer__frame {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    align-self: center;
+  }
+
+  .shot-viewer__nav {
+    grid-row: 2;
+    justify-self: end;
+  }
+
+  .shot-viewer__nav + .shot-viewer__frame + .shot-viewer__nav {
+    justify-self: start;
+  }
+
+  .shot-viewer__img {
+    max-height: calc(100svh - var(--sv-bar) - var(--sv-strip) - 140 * var(--u));
+  }
+
+  .shot-viewer__strip {
+    justify-content: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shot-viewer,
+  .shot-viewer__img {
+    animation: none;
+  }
+}
