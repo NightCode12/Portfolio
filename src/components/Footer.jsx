@@ -1,17 +1,22 @@
 import { navLinks, profile } from "../data/site";
+import ScorpioMark from "./ScorpioMark";
 import "../styles/footer.css";
 
+/* The atlas's last line: the mark, the sections as an index, the credit. */
 const Footer = () => (
   <footer className="footer">
-    <div className="container footer__inner">
+    <div className="footer__inner">
       <a className="footer__logo" href="#hero">
-        {profile.brand}
-        <span>.</span>
+        <span className="footer__mark">
+          <ScorpioMark />
+        </span>
+        <span>{profile.brand}</span>
       </a>
 
-      <nav className="footer__nav">
-        {navLinks.map((link) => (
+      <nav className="footer__nav" aria-label="Footer">
+        {navLinks.map((link, i) => (
           <a key={link.id} href={`#${link.id}`}>
+            <span aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
             {link.label}
           </a>
         ))}

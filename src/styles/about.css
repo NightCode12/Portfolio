@@ -191,7 +191,7 @@
 }
 
 /* ── Upright screens: text first, then the deck ────────────── */
-@media (max-aspect-ratio: 4/5) {
+@media (max-aspect-ratio: 4/5), (max-width: 759px) {
   /* Text and deck stack, so the section runs taller than a screen. */
   .about {
     display: block;
@@ -200,7 +200,7 @@
   }
 
   .about__inner {
-    width: calc(350 * var(--u));
+    width: var(--col-w);
   }
 
   .about__meta {
