@@ -217,7 +217,7 @@
   border-radius: 2px;
   background: var(--bg);
   font-family: var(--font-mono);
-  font-size: max(8px, calc(9 * var(--u)));
+  font-size: max(9px, calc(9 * var(--u)));
   line-height: 1.4;
   letter-spacing: 0.1em;
   color: var(--text-muted);
@@ -239,7 +239,7 @@
 }
 
 /* ── Upright screens: arrows under the shot ────────────────── */
-@media (max-aspect-ratio: 4/5) {
+@media (max-aspect-ratio: 4/5), (max-width: 759px) {
   .shot-viewer {
     --sv-bar: calc(60 * var(--u));
     --sv-strip: calc(62 * var(--u));

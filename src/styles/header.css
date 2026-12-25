@@ -143,6 +143,7 @@
   color: var(--accent);
   font-size: max(12px, calc(13.1 * var(--u)));
   font-weight: 600;
+  white-space: nowrap;
   transition:
     background-color var(--dur) var(--ease-out),
     transform var(--dur) var(--ease-spring),
@@ -211,8 +212,12 @@
 }
 
 /* ── Upright screens, and very narrow windows: menu button ─── */
-@media (max-aspect-ratio: 4/5), (max-width: 760px) {
+@media (max-aspect-ratio: 4/5), (max-width: 960px) {
+  /* The bar and its menu panel sit above the scrim, which dims and
+     blurs only the page behind them. */
   .header__inner {
+    position: relative;
+    z-index: 1;
     width: 100%;
     padding-inline: calc(20 * var(--u));
   }

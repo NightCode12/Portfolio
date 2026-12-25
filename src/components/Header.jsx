@@ -30,7 +30,7 @@ const Header = () => {
 
   // Close the mobile menu if the viewport grows past the breakpoint.
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 769px)");
+    const mq = window.matchMedia("(min-width: 961px) and (min-aspect-ratio: 4/5)");
     const close = () => mq.matches && setOpen(false);
 
     mq.addEventListener("change", close);

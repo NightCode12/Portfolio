@@ -183,7 +183,7 @@
   margin-top: 0;
 }
 
-@media (max-aspect-ratio: 4/5) {
+@media (max-aspect-ratio: 4/5), (max-width: 759px) {
   .works {
     display: block;
     min-height: 0;
@@ -191,7 +191,7 @@
   }
 
   .works__inner {
-    width: calc(350 * var(--u));
+    width: var(--col-w);
   }
 
   /* Upright, the section runs longer than a screen: backdrop to match. */
@@ -423,5 +423,12 @@
 
   .modal__info .btn {
     width: 100%;
+  }
+}
+
+/* Touch screens: the Deck | Spread switch gets a finger-sized height. */
+@media (pointer: coarse) {
+  .works__switch button {
+    min-height: 34px;
   }
 }

@@ -1,6 +1,13 @@
 export const work = [
   {
     range: "Oct 2025 — Present",
+    title: "Software Engineer",
+    company: "TOGO",
+    details:
+      "Build and maintain web applications and company websites, and design workflow automations with n8n and Zapier that connect apps and cut out manual work.",
+  },
+  {
+    range: "Oct 2025 — Present",
     title: "IT Specialist",
     company: "Hyacinth Industries LLC",
     details:
