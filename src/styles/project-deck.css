@@ -470,7 +470,7 @@
 }
 
 /* ── Upright screens: a tighter fan ────────────────────────── */
-@media (max-aspect-ratio: 4/5) {
+@media (max-aspect-ratio: 4/5), (max-width: 759px) {
   .project-deck {
     --card-w: calc(214 * var(--u));
     --card-h: calc(330 * var(--u));
@@ -561,7 +561,7 @@
 }
 
 /* ── The played card (landscape) ───────────────────────────── */
-@media not all and (max-aspect-ratio: 4/5) {
+@media (min-aspect-ratio: 4001/5000) and (min-width: 760px) {
   /* Going back, a card drops into the hand quickly, then slides home. */
   .project-deck--showcase .deck-card {
     transition:
@@ -788,7 +788,7 @@
   align-items: center;
   gap: calc(10 * var(--u));
   font-family: var(--font-mono);
-  font-size: max(8px, calc(9.5 * var(--u)));
+  font-size: max(9px, calc(9.5 * var(--u)));
   font-weight: 400;
   line-height: 1.2;
   letter-spacing: 0.2em;
@@ -930,7 +930,7 @@
   border-radius: calc(4 * var(--u));
   background: var(--card-bg-2);
   font-family: var(--font-mono);
-  font-size: max(8px, calc(9.5 * var(--u)));
+  font-size: max(9px, calc(9.5 * var(--u)));
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--text);
@@ -1055,7 +1055,7 @@
 }
 
 /* Landscape: the write-up takes the heading's place while it's open. */
-@media not all and (max-aspect-ratio: 4/5) {
+@media (min-aspect-ratio: 4001/5000) and (min-width: 760px) {
   .works__head {
     transition: opacity 0.3s ease, transform 0.3s ease;
   }
@@ -1069,7 +1069,7 @@
 
 /* ── Upright screens: the played card stays in the hand, and the
       write-up sits in the flow above it, in one column ────────── */
-@media (max-aspect-ratio: 4/5) {
+@media (max-aspect-ratio: 4/5), (max-width: 759px) {
   .project-deck--showcase {
     --sink: calc(var(--card-h) * 0.4);
     --strip-w: calc(48 * var(--u));
@@ -1253,7 +1253,7 @@
 }
 
 /* Upright screens: two across, and the stage grows to hold the rows. */
-@media (max-aspect-ratio: 4/5) {
+@media (max-aspect-ratio: 4/5), (max-width: 759px) {
   .project-deck--showcase {
     --g-s: 0.74;
     --g-cols: 2;
@@ -1273,5 +1273,13 @@
 @media (prefers-reduced-motion: reduce) {
   .project-deck.is-spread .deck-card {
     transition-delay: 0s;
+  }
+}
+
+/* Touch screens: the arrows never shrink below a finger's width. */
+@media (pointer: coarse) {
+  .project-deck__arrow {
+    min-width: 36px;
+    min-height: 36px;
   }
 }

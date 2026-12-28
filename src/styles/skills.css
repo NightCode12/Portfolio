@@ -317,8 +317,21 @@
   flex-shrink: 0;
 }
 
+/* Where the panels run narrow, a tool's focus wraps instead of being cut. */
+@media (max-aspect-ratio: 4/5), (max-width: 1100px) {
+  .skills__focus {
+    white-space: normal;
+  }
+}
+
 /* ── Upright screens: heading stacked, one class per row ───── */
-@media (max-aspect-ratio: 4/5) {
+@media (max-aspect-ratio: 4/5) and (min-width: 700px) {
+  .skills .skills__catalogue {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-aspect-ratio: 4/5), (max-width: 759px) {
   .skills {
     display: block;
     min-height: 0;
@@ -326,7 +339,7 @@
   }
 
   .skills__inner {
-    width: calc(350 * var(--u));
+    width: var(--col-w);
   }
 
   .skills__meta {

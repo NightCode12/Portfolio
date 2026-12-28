@@ -154,6 +154,7 @@
      just bigger or smaller. */
   --u: min(100vw / 1440, 100svh / 760);
   --header-h: calc(68 * var(--u));
+  --footer-h: calc(72 * var(--u));
   --gutter: clamp(20px, 5vw, 56px);
   --section-y: clamp(80px, 11vh, 132px);
 
@@ -167,8 +168,20 @@
 
 /* Upright screens (phones and tablets held vertically) use the 390×844
    drawing. The same breakpoint switches the header and hero layouts. */
-@media (max-aspect-ratio: 4/5) {
+@media (max-aspect-ratio: 4/5), (max-width: 759px) {
   :root {
     --u: min(100vw / 390, 100svh / 844);
+    /* The content column: 350 on a phone, wider on a tablet, where --u
+       is set by the height and a 350 column would leave wide margins. */
+    --col-w: min(calc(100vw - 40 * var(--u)), calc(560 * var(--u)));
+  }
+}
+
+/* Small screens held sideways (and narrow windows): the desktop drawing
+   would shrink below legibility, so they get the stacked phone layout
+   at a phone's scale, and simply scroll. */
+@media (min-aspect-ratio: 4001/5000) and (max-width: 759px) {
+  :root {
+    --u: min(1px, 100vw / 390);
   }
 }

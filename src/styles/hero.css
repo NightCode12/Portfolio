@@ -146,7 +146,7 @@
 .hero__stat-label {
   max-width: 9em;
   font-family: var(--font-mono);
-  font-size: max(8.5px, calc(10 * var(--u)));
+  font-size: max(9px, calc(10 * var(--u)));
   line-height: 1.35;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -455,9 +455,9 @@
    A taller-than-wide screen gets its own composition, drawn at 390×844
    and scaled the same way: the constellation on top, the text below it.
    A desktop window keeps the desktop composition at any size. */
-@media (max-aspect-ratio: 4/5) {
+@media (max-aspect-ratio: 4/5), (max-width: 759px) {
   .hero {
-    --content-w: calc(350 * var(--u));
+    --content-w: var(--col-w);
   }
 
   /* The stars fill the middle 13–89% of the chart's height, so the
@@ -484,7 +484,7 @@
   }
 
   .hero__stat-label {
-    font-size: max(8px, calc(8.5 * var(--u)));
+    font-size: max(9px, calc(8.5 * var(--u)));
     letter-spacing: 0.12em;
   }
 

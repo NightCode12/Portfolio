@@ -1,5 +1,10 @@
+/* ==========================================================================
+   Footer — the atlas's last line, in the observatory labels' language.
+   On landscape screens it is exactly --footer-h tall, so it and Contact
+   fill one screen together.
+   ========================================================================== */
+
 .footer {
-  padding: var(--sp-6) var(--gutter);
   border-top: 1px solid var(--border);
   background: var(--bg-soft);
 }
@@ -8,70 +13,99 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--sp-4);
+  gap: calc(32 * var(--u));
+  width: calc(1320 * var(--u));
+  height: var(--footer-h);
+  margin-inline: auto;
 }
 
 .footer__logo {
-  font-size: 1.05rem;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  font-size: max(14px, calc(17 * var(--u)));
   font-weight: 700;
-  letter-spacing: -0.03em;
-  transition: opacity var(--dur) var(--ease-out);
+  letter-spacing: -0.02em;
+  color: var(--text);
 }
 
-.footer__logo span {
-  color: var(--accent);
+.footer__mark {
+  display: grid;
+  place-items: center;
+  width: max(24px, calc(28 * var(--u)));
+  height: max(24px, calc(28 * var(--u)));
+  border: 1px solid var(--border-strong);
+  border-radius: calc(6 * var(--u));
+  background: var(--surface);
+  font-size: max(14px, calc(17 * var(--u)));
+  transition: transform var(--dur-slow) var(--ease-spring), border-color var(--dur) var(--ease-out);
 }
 
-.footer__logo:hover {
-  opacity: 0.75;
+.footer__logo:hover .footer__mark {
+  transform: rotate(-12deg) scale(1.06);
+  border-color: var(--accent-line);
 }
 
 .footer__nav {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sp-5);
+  justify-content: center;
+  gap: calc(8 * var(--u)) calc(26 * var(--u));
+  font-family: var(--font-mono);
+  font-size: max(10px, calc(11 * var(--u)));
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 .footer__nav a {
-  position: relative;
-  font-size: var(--fs-sm);
+  display: inline-flex;
+  gap: calc(7 * var(--u));
   color: var(--text-muted);
   transition: color var(--dur) var(--ease-out);
 }
 
-.footer__nav a::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -3px;
-  width: 0;
-  height: 1px;
-  background: var(--accent);
-  transition: width var(--dur) var(--ease-out);
+.footer__nav a span {
+  color: var(--text-faint);
+  transition: color var(--dur) var(--ease-out);
 }
 
-.footer__nav a:hover {
+.footer__nav a:hover,
+.footer__nav a:hover span,
+.footer__nav a:focus-visible,
+.footer__nav a:focus-visible span {
   color: var(--accent);
 }
 
-.footer__nav a:hover::after {
-  width: 100%;
-}
-
 .footer__copy {
-  font-size: var(--fs-sm);
+  font-family: var(--font-mono);
+  font-size: max(9px, calc(10.5 * var(--u)));
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: var(--text-faint);
 }
 
-@media (max-width: 760px) {
+/* ── Upright and small screens: stacked and centred ────────── */
+@media (max-aspect-ratio: 4/5), (max-width: 960px) {
   .footer__inner {
     flex-direction: column;
+    justify-content: center;
+    gap: calc(20 * var(--u));
+    width: var(--col-w, calc(100vw - 40px));
+    height: auto;
+    padding-block: calc(32 * var(--u));
     text-align: center;
   }
 
   .footer__nav {
-    justify-content: center;
-    gap: var(--sp-4);
+    gap: calc(10 * var(--u)) calc(18 * var(--u));
+  }
+}
+
+/* Touch screens: links get a finger-sized hit area without moving. */
+@media (pointer: coarse) {
+  .footer__nav a,
+  .footer__logo {
+    padding-block: 10px;
+    margin-block: -10px;
   }
 }

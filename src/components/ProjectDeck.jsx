@@ -1,9 +1,9 @@
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { projects } from "../data/projects";
-import ProjectModal from "./ProjectModal";
 import ShotViewer from "./ShotViewer";
-import "../styles/projects.css"; // the project modal's styles
+import { glideTo } from "../hooks/useSmoothAnchors";
+import { onOpenProject, openProject } from "../lib/openProject";
 import "../styles/project-deck.css";
 
 import quikskopeThumb from "../assets/image/thumbs/quikskope.webp";
@@ -23,7 +23,9 @@ import nflThumb from "../assets/image/thumbs/nflPicks.webp";
    pointer rises out of the fan as if you were picking it.
 
    Two variants:
-   - "modal" (About): clicking the front card opens the project gallery.
+   - "link" (About): clicking a card takes you to it in Projects: the
+     page glides down to that section, which plays the card and opens
+     its write-up (see lib/openProject.js).
    - "showcase" (Projects): clicking a card plays it: it rises out of
      the hand, then glides to the left, and its write-up opens beside it.
      The rest of the hand stays in play, sunk so only its top shows;
@@ -38,7 +40,7 @@ import nflThumb from "../assets/image/thumbs/nflPicks.webp";
    ========================================================================== */
 
 /* Small cover images for the cards (the full screenshots open in the
-   project modal). A project without one shows its initials. */
+   shot viewer). A project without one shows its initials. */
 const THUMBS = {
   quikskope: quikskopeThumb,
   "selene-brain": seleneThumb,
@@ -122,7 +124,7 @@ const linkLabel = (project) => {
   return null;
 };
 
-const Card = memo(function Card({ project, index, k, spread, pg, footer, onPick }) {
+const Card = memo(function Card({ project, index, k, spread, pg, opensAll, footer, onPick }) {
   const kc = Math.max(-VISIBLE - 1, Math.min(VISIBLE + 1, k));
   const ak = Math.abs(kc);
   /* Spread out on the table, every card on the page shows and none
@@ -156,7 +158,7 @@ const Card = memo(function Card({ project, index, k, spread, pg, footer, onPick 
       }}
       tabIndex={hidden ? -1 : 0}
       aria-hidden={hidden || undefined}
-      aria-label={active || spread ? `Open ${project.title}` : `Show ${project.title}`}
+      aria-label={active || spread || opensAll ? `Open ${project.title}` : `Show ${project.title}`}
       onClick={() => onPick(index)}
     >
       <span className="deck-card__lift">
@@ -394,13 +396,13 @@ function Detail({ project, index, shown, shot, setShot, onClose, onExpand }) {
 
 /* view (showcase): "deck", the fanned hand, or "spread", every card laid
    out face up on the table; onView asks the owner to change it. */
-export default function ProjectDeck({ variant = "modal", view = "deck", onView }) {
+export default function ProjectDeck({ variant = "link", view = "deck", onView }) {
   const showcase = variant === "showcase";
   const spread = showcase && view === "spread";
   const [active, setActive] = useState(0);
   const [held, setHeld] = useState(false); // pointer over / focus inside
   const [inView, setInView] = useState(false);
-  const [modal, setModal] = useState(null); // { id, start }
+  const [modal, setModal] = useState(null); // showcase: shot viewer { id, start }
   const [info, setInfo] = useState(false); // showcase: write-up open
   const [shotOf, setShotOf] = useState({ id: null, n: 0 }); // showcase: shot in the panel
   const rootRef = useRef(null);
@@ -454,11 +456,28 @@ export default function ProjectDeck({ variant = "modal", view = "deck", onView }
         setInfo(true);
         return;
       }
-      if (i === activeRef.current) setModal({ id: projects[i].id, start: 0 });
-      else setActive(i);
+      openProject(projects[i].id); // About: read it in Projects
     },
     [showcase, onView],
   );
+
+  /* Projects answers "open this project" from the About deck: glide the
+     page to this section, then (once it has arrived, so the move is seen)
+     gather the hand if it's spread out, and play the card. */
+  useEffect(() => {
+    if (!showcase) return undefined;
+    return onOpenProject((id) => {
+      const i = projects.findIndex((p) => p.id === id);
+      const section = rootRef.current?.closest("section");
+      if (i < 0 || !section) return;
+      if (section.id) history.pushState(null, "", `#${section.id}`);
+      glideTo(section, () => {
+        if (spreadRef.current) onView?.("deck");
+        setActive(i);
+        setInfo(true);
+      });
+    });
+  }, [showcase, onView]);
 
   /* Esc closes the write-up (but not while the gallery is open over it). */
   useEffect(() => {
@@ -532,7 +551,7 @@ export default function ProjectDeck({ variant = "modal", view = "deck", onView }
 
   const current = projects[active];
   const open = modal ? projects.find((p) => p.id === modal.id) : null;
-  const footer = showcase ? (info ? "Now reading" : "Click to read") : "Click to open";
+  const footer = showcase ? (info ? "Now reading" : "Click to read") : "Click to view";
   const onPage = Math.min(COUNT, PER_PAGE); // the most cards on one page
   const paged = spread && PAGES > 1;
 
@@ -575,6 +594,7 @@ export default function ProjectDeck({ variant = "modal", view = "deck", onView }
             index={i}
             k={offsetOf(i, active)}
             spread={spread}
+            opensAll={!showcase}
             pg={spread ? Math.floor(i / PER_PAGE) - page : 0}
             footer={footer}
             onPick={onPick}
@@ -648,18 +668,14 @@ export default function ProjectDeck({ variant = "modal", view = "deck", onView }
 
       {open &&
         createPortal(
-          showcase ? (
-            <ShotViewer
-              title={open.title}
-              number={projects.indexOf(open) + 1}
-              shots={galleryOf(open)}
-              start={modal.start}
-              onIndex={setShot}
-              onClose={closeModal}
-            />
-          ) : (
-            <ProjectModal project={open} startIndex={modal.start} onClose={closeModal} />
-          ),
+          <ShotViewer
+            title={open.title}
+            number={projects.indexOf(open) + 1}
+            shots={galleryOf(open)}
+            start={modal.start}
+            onIndex={setShot}
+            onClose={closeModal}
+          />,
           document.body,
         )}
     </div>

@@ -1,143 +1,570 @@
-/* ── Tabs ──────────────────────────────────────────────────── */
-.tabs {
-  display: inline-flex;
-  gap: var(--sp-1);
-  padding: var(--sp-1);
-  margin-bottom: var(--sp-6);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-}
+/* ==========================================================================
+   Experience — an observatory log, in the hero's language: the atlas grid,
+   observatory labels, heavy capitals, crop marks, brass (dark) and steel
+   (light). Sizes are multiples of --u (tokens.css), so the section scales
+   with the screen like the others. On landscape screens it is one screen
+   tall below the fixed header.
+   Motion only moves and fades: nothing here animates a filter or shadow.
+   ========================================================================== */
 
-.tabs__btn {
-  padding: 8px 20px;
-  border: none;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--text-muted);
-  font-size: var(--fs-sm);
-  font-weight: 500;
-  cursor: pointer;
-  transition:
-    color var(--dur) var(--ease-out),
-    background-color var(--dur) var(--ease-out),
-    box-shadow var(--dur) var(--ease-out);
-}
+.xp {
+  --panel-bg-1: #111419;
+  --panel-bg-2: #0a0c0f;
+  --panel-grid: rgba(217, 164, 65, 0.04);
+  --row-pad: calc(18 * var(--u));
+  --row-min: calc(104 * var(--u));
+  --star: calc(11 * var(--u));
 
-.tabs__btn:hover {
-  color: var(--text);
-}
-
-.tabs__btn.is-active {
-  color: var(--accent-ink);
-  background: var(--accent-fill);
-  font-weight: 600;
-  box-shadow: 0 6px 18px var(--accent-glow);
-}
-
-/* ── Timeline ──────────────────────────────────────────────── */
-.timeline {
   position: relative;
-  list-style: none;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
-  gap: var(--sp-4);
-  padding-left: var(--sp-6);
+  justify-content: center;
+  min-height: calc(100svh - var(--header-h));
+  padding: calc(18 * var(--u)) 0;
+  overflow-x: clip;
+  background:
+    radial-gradient(calc(640 * var(--u)) calc(440 * var(--u)) at 78% 58%, var(--ambient-1), transparent 70%);
 }
 
-/* The rail */
-.timeline::before {
-  content: "";
+[data-theme="light"] .xp {
+  --panel-bg-1: #f7f8f9;
+  --panel-bg-2: #e9ecef;
+  --panel-grid: rgba(31, 58, 95, 0.04);
+}
+
+/* The atlas grid, fading out toward the edges. */
+.xp__grid-bg {
+  --grid-line: rgba(217, 164, 65, 0.05);
   position: absolute;
-  left: 5px;
-  top: 8px;
-  bottom: 8px;
-  width: 1px;
-  background: linear-gradient(to bottom, var(--accent-line), var(--border), transparent);
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: calc(96 * var(--u)) calc(96 * var(--u));
+  background-position: center center;
+  -webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 60%, #000 20%, transparent 78%);
+  mask-image: radial-gradient(ellipse 60% 55% at 50% 60%, #000 20%, transparent 78%);
 }
 
-.timeline__item {
-  position: relative;
-  animation: rise 520ms var(--ease-out) backwards;
-  animation-delay: var(--d, 0ms);
+[data-theme="light"] .xp__grid-bg {
+  --grid-line: rgba(31, 58, 95, 0.06);
 }
 
-.timeline__marker {
-  position: absolute;
-  left: calc(var(--sp-6) * -1 + 1px);
-  top: 26px;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 4px var(--bg), 0 0 0 5px var(--accent-line);
-  transition: transform var(--dur) var(--ease-spring);
+.xp__inner {
+  width: calc(1320 * var(--u));
+  margin-inline: auto;
 }
 
-.timeline__item:hover .timeline__marker {
-  transform: scale(1.35);
-}
-
-.timeline__card {
-  padding: var(--sp-5);
+/* Observatory line, as in the other sections */
+.xp__meta {
   display: flex;
-  flex-direction: column;
-  gap: var(--sp-1);
-}
-
-.timeline__card:hover {
-  border-color: var(--accent-line);
-  background: var(--surface-hover);
-  transform: translateX(6px);
-}
-
-.timeline__range {
-  font-size: 0.71rem;
-  letter-spacing: 0.1em;
+  justify-content: space-between;
+  gap: calc(24 * var(--u));
+  padding-block: calc(12 * var(--u));
+  margin-bottom: calc(20 * var(--u));
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: max(9px, calc(11.2 * var(--u)));
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--text-faint);
 }
 
-.timeline__title {
-  font-size: var(--fs-h3);
-  font-weight: 600;
-  letter-spacing: -0.015em;
+/* ── Heading ───────────────────────────────────────────────── */
+.xp__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: calc(48 * var(--u));
+  margin-bottom: calc(24 * var(--u));
 }
 
-.timeline__company {
-  font-size: var(--fs-sm);
-  font-weight: 500;
+.xp__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  font-family: var(--font-mono);
+  font-size: max(10px, calc(12 * var(--u)));
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
   color: var(--accent);
 }
 
-.timeline__details {
-  margin-top: var(--sp-1);
-  color: var(--text-muted);
-  font-size: var(--fs-sm);
-  line-height: 1.7;
+.xp__eyebrow::before {
+  content: "";
+  width: calc(36 * var(--u));
+  height: 1px;
+  background: var(--accent);
 }
 
-@media (max-width: 560px) {
-  .tabs {
-    display: flex;
-    width: 100%;
+.xp__title {
+  margin-top: calc(14 * var(--u));
+  font-family: var(--font-display);
+  font-size: calc(40 * var(--u));
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.xp__title span {
+  color: var(--text-muted);
+}
+
+.xp__lead {
+  max-width: calc(440 * var(--u));
+  font-size: max(13px, calc(15 * var(--u)));
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+
+/* ── Switch bar ────────────────────────────────────────────── */
+.xp__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(24 * var(--u));
+  margin-bottom: calc(14 * var(--u));
+}
+
+/* Work | Education | Certificates, in the mono line's language. */
+.xp__switch {
+  display: inline-flex;
+  padding: calc(3 * var(--u));
+  border: 1px solid var(--border-strong);
+  border-radius: calc(6 * var(--u));
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: max(10px, calc(11.2 * var(--u)));
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.xp__switch button {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(8 * var(--u));
+  padding: calc(6 * var(--u)) calc(13 * var(--u));
+  border: 1px solid transparent;
+  border-radius: calc(4 * var(--u));
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: var(--text-faint);
+  cursor: pointer;
+  transition: color var(--dur) var(--ease-out), background-color var(--dur) var(--ease-out),
+    border-color var(--dur) var(--ease-out);
+}
+
+.xp__switch-code {
+  display: inline-grid;
+  place-items: center;
+  width: calc(18 * var(--u));
+  height: calc(18 * var(--u));
+  min-width: 15px;
+  min-height: 15px;
+  border: 1px solid currentColor;
+  border-radius: calc(3 * var(--u));
+  font-size: 0.82em;
+  letter-spacing: 0;
+  opacity: 0.8;
+}
+
+.xp__switch-count {
+  color: var(--text-faint);
+  opacity: 0.8;
+}
+
+.xp__switch button:hover,
+.xp__switch button:focus-visible {
+  color: var(--text);
+  outline: none;
+}
+
+.xp__switch button:focus-visible {
+  border-color: var(--accent-line);
+}
+
+.xp__switch button.is-on {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.xp__caption {
+  font-family: var(--font-mono);
+  font-size: max(9px, calc(10.5 * var(--u)));
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+/* ── The log panel ─────────────────────────────────────────── */
+.xp__panel {
+  position: relative;
+  /* Tall enough for the longest log, so switching tabs never jumps. */
+  min-height: calc(var(--rows, 3) * var(--row-min) + 44 * var(--u));
+  padding: calc(10 * var(--u)) calc(28 * var(--u)) calc(34 * var(--u));
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--accent-line);
+  border-radius: calc(6 * var(--u));
+  background:
+    linear-gradient(to right, var(--panel-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--panel-grid) 1px, transparent 1px),
+    linear-gradient(170deg, var(--panel-bg-1), var(--panel-bg-2));
+  background-size: calc(24 * var(--u)) calc(24 * var(--u)), calc(24 * var(--u)) calc(24 * var(--u)), auto;
+}
+
+/* Crop marks in the corners, like the hero's reticle. */
+.xp__corner {
+  position: absolute;
+  width: calc(10 * var(--u));
+  height: calc(10 * var(--u));
+  border: 0 solid var(--accent);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.xp__corner--tl { top: calc(8 * var(--u)); left: calc(8 * var(--u)); border-top-width: 1px; border-left-width: 1px; }
+.xp__corner--tr { top: calc(8 * var(--u)); right: calc(8 * var(--u)); border-top-width: 1px; border-right-width: 1px; }
+.xp__corner--bl { bottom: calc(8 * var(--u)); left: calc(8 * var(--u)); border-bottom-width: 1px; border-left-width: 1px; }
+.xp__corner--br { bottom: calc(8 * var(--u)); right: calc(8 * var(--u)); border-bottom-width: 1px; border-right-width: 1px; }
+
+.xp__log {
+  list-style: none;
+}
+
+/* The log's last line, sitting between the bottom crop marks. */
+.xp__end {
+  position: absolute;
+  right: 0;
+  bottom: calc(10 * var(--u));
+  left: 0;
+  font-family: var(--font-mono);
+  font-size: max(9px, calc(9.5 * var(--u)));
+  letter-spacing: 0.22em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  opacity: 0.7;
+}
+
+/* code | dates | star on the rail | role | what was done | status */
+.xp__entry {
+  display: grid;
+  grid-template-columns:
+    max(calc(48 * var(--u)), 32px) max(calc(176 * var(--u)), 140px) calc(28 * var(--u))
+    minmax(0, 0.78fr) minmax(0, 1fr) calc(52 * var(--u));
+  grid-template-areas: "code range node role details status";
+  align-items: start;
+  column-gap: calc(18 * var(--u));
+  min-height: var(--row-min);
+  padding: var(--row-pad) calc(12 * var(--u));
+  margin-inline: calc(-12 * var(--u));
+  border-radius: calc(4 * var(--u));
+  transition: background-color var(--dur) var(--ease-out);
+  animation: xp-in 520ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+
+.xp__entry + .xp__entry {
+  border-top: 1px dashed var(--border);
+}
+
+.xp__entry:hover {
+  background-color: var(--accent-soft);
+}
+
+@keyframes xp-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, calc(14 * var(--u)), 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.xp__code,
+.xp__range,
+.xp__status {
+  font-family: var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  padding-top: calc(5 * var(--u));
+}
+
+.xp__code {
+  grid-area: code;
+  font-size: max(9px, calc(10 * var(--u)));
+  color: var(--text-faint);
+  transition: color var(--dur) var(--ease-out);
+}
+
+.xp__range {
+  grid-area: range;
+  white-space: nowrap;
+  font-size: max(10px, calc(11.5 * var(--u)));
+  color: var(--text-muted);
+}
+
+/* The rail runs through every row; each entry is a star on it. */
+.xp__node {
+  grid-area: node;
+  position: relative;
+  align-self: stretch;
+}
+
+.xp__node::before {
+  content: "";
+  position: absolute;
+  top: calc(-1 * var(--row-pad));
+  bottom: calc(-1 * var(--row-pad));
+  left: 50%;
+  width: 1px;
+  background: var(--accent-line);
+  transform: translateX(-50%);
+}
+
+.xp__entry:first-child .xp__node::before {
+  top: calc(5 * var(--u) + var(--star) / 2);
+}
+
+.xp__entry:last-child .xp__node::before {
+  bottom: auto;
+  height: calc(var(--row-pad) + 5 * var(--u) + var(--star) / 2);
+}
+
+.xp__entry:only-child .xp__node::before {
+  display: none;
+}
+
+.xp__node::after {
+  content: "";
+  position: absolute;
+  top: calc(5 * var(--u));
+  left: 50%;
+  width: var(--star);
+  height: var(--star);
+  margin-left: calc(var(--star) / -2);
+  border: 1px solid var(--accent);
+  background: var(--bg);
+  transform: rotate(45deg);
+  transition: transform var(--dur) var(--ease-spring);
+}
+
+/* A star still burning: filled, with a steady halo. */
+.xp__entry.is-now .xp__node::after {
+  background: var(--accent);
+  box-shadow: 0 0 0 calc(4 * var(--u)) var(--accent-soft), 0 0 calc(14 * var(--u)) var(--accent-glow);
+}
+
+.xp__entry:hover .xp__node::after {
+  transform: rotate(45deg) scale(1.3);
+}
+
+.xp__role {
+  grid-area: role;
+  min-width: 0;
+  transition: transform var(--dur) var(--ease-out);
+}
+
+.xp__entry:hover .xp__role {
+  transform: translateX(calc(3 * var(--u)));
+}
+
+.xp__name {
+  font-family: var(--font-display);
+  font-size: calc(19 * var(--u));
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--text);
+  transition: color var(--dur) var(--ease-out);
+}
+
+.xp__where {
+  margin-top: calc(6 * var(--u));
+  font-size: max(12px, calc(13.5 * var(--u)));
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.xp__details {
+  grid-area: details;
+  font-size: max(12px, calc(14 * var(--u)));
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+
+.xp__status {
+  grid-area: status;
+  justify-self: end;
+  font-size: max(9px, calc(10 * var(--u)));
+  color: var(--accent);
+}
+
+.xp__status:empty {
+  visibility: hidden;
+}
+
+.xp__entry:hover .xp__code,
+.xp__entry:hover .xp__name {
+  color: var(--accent);
+}
+
+/* ── Legend ────────────────────────────────────────────────── */
+.xp__legend {
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  margin-top: calc(18 * var(--u));
+  font-family: var(--font-mono);
+  font-size: max(9px, calc(10.5 * var(--u)));
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.xp__legend-pip {
+  flex-shrink: 0;
+  width: calc(8 * var(--u));
+  height: calc(8 * var(--u));
+  border: 1px solid var(--accent);
+  transform: rotate(45deg);
+}
+
+.xp__legend-pip.is-now {
+  background: var(--accent);
+}
+
+.xp__legend-pip:not(:first-child) {
+  margin-left: calc(14 * var(--u));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xp__entry {
+    animation: none;
+  }
+}
+
+/* ── Short landscape screens: tighter rows ─────────────────── */
+@media (min-aspect-ratio: 4/5) and (min-width: 760px) and (max-height: 700px) {
+  .xp {
+    --row-pad: calc(14 * var(--u));
+    --row-min: calc(96 * var(--u));
+  }
+}
+
+/* ── Upright screens: heading stacked, each entry stacked ─── */
+@media (max-aspect-ratio: 4/5), (max-width: 759px) {
+  .xp {
+    --row-pad: calc(18 * var(--u));
+    --row-min: 0px;
+    --star: calc(10 * var(--u));
+
+    display: block;
+    min-height: 0;
+    padding: calc(64 * var(--u)) 0 calc(72 * var(--u));
   }
 
-  .tabs__btn {
+  .xp__inner {
+    width: var(--col-w);
+  }
+
+  .xp__tally {
+    display: none;
+  }
+
+  .xp__meta {
+    margin-bottom: calc(36 * var(--u));
+  }
+
+  .xp__head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(16 * var(--u));
+  }
+
+  .xp__title {
+    font-size: calc(26 * var(--u));
+  }
+
+  .xp__bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: calc(10 * var(--u));
+  }
+
+  .xp__switch button {
     flex: 1;
-    padding: 8px 10px;
-    font-size: 0.78rem;
+    justify-content: center;
+    padding-inline: calc(6 * var(--u));
+    gap: calc(6 * var(--u));
   }
 
-  .timeline {
-    padding-left: var(--sp-5);
+  .xp__switch-code {
+    display: none;
   }
 
-  .timeline__marker {
-    left: calc(var(--sp-5) * -1 + 1px);
+  .xp__panel {
+    min-height: 0;
+    padding: calc(6 * var(--u)) calc(16 * var(--u)) calc(30 * var(--u));
   }
 
-  .timeline__card {
-    padding: var(--sp-4);
+  .xp__entry {
+    grid-template-columns: calc(20 * var(--u)) minmax(0, 1fr) auto;
+    grid-template-areas:
+      "node range status"
+      "node role role"
+      "node details details";
+    column-gap: calc(12 * var(--u));
+    row-gap: calc(8 * var(--u));
+    padding-inline: calc(4 * var(--u));
+    margin-inline: calc(-4 * var(--u));
+  }
+
+  .xp__code {
+    display: none;
+  }
+
+  .xp__code,
+  .xp__range,
+  .xp__status {
+    padding-top: calc(2 * var(--u));
+  }
+
+  .xp__node::after {
+    top: calc(3 * var(--u));
+  }
+
+  .xp__entry:first-child .xp__node::before {
+    top: calc(3 * var(--u) + var(--star) / 2);
+  }
+
+  .xp__entry:last-child .xp__node::before {
+    height: calc(var(--row-pad) + 3 * var(--u) + var(--star) / 2);
+  }
+
+  .xp__name {
+    font-size: calc(17 * var(--u));
+  }
+
+  .xp__legend {
+    flex-wrap: wrap;
+  }
+}
+
+/* Touch screens: the tabs get a finger-sized height. */
+@media (pointer: coarse) {
+  .xp__switch button {
+    min-height: 36px;
   }
 }
